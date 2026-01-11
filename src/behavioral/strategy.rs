@@ -31,6 +31,66 @@
 //! - **開放閉鎖原則 (OCP)**: 新しい戦略を追加しても既存コードは変更不要
 //! - **依存性逆転原則 (DIP)**: 具象ではなく抽象（トレイト）に依存
 
+/// 攻撃戦略のトレイト
+pub trait AttackStrategy {
+    fn execute(&self) -> String;
+}
+
+/// 積極的な攻撃戦略
+pub struct AggressiveAttack;
+
+impl AttackStrategy for AggressiveAttack {
+    fn execute(&self) -> String {
+        "積極的に攻撃！全力で突撃します！".to_string()
+    }
+}
+
+/// 防御的な攻撃戦略
+pub struct DefensiveAttack;
+
+impl AttackStrategy for DefensiveAttack {
+    fn execute(&self) -> String {
+        "防御を固めつつ慎重に攻撃".to_string()
+    }
+}
+
+/// バランス型の攻撃戦略
+pub struct BalancedAttack;
+
+impl AttackStrategy for BalancedAttack {
+    fn execute(&self) -> String {
+        "バランスを保ちながら攻撃".to_string()
+    }
+}
+
+/// 敵キャラクター
+/// 戦略パターンを使用して、攻撃方法を動的に変更可能
+pub struct Enemy {
+    name: String,
+    strategy: Box<dyn AttackStrategy>,
+}
+
+impl Enemy {
+    pub fn new(name: &str, strategy: Box<dyn AttackStrategy>) -> Self {
+        Enemy {
+            name: name.to_string(),
+            strategy,
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn perform_attack(&self) -> String {
+        format!("{} の行動: {}", self.name, self.strategy.execute())
+    }
+
+    pub fn set_strategy(&mut self, strategy: Box<dyn AttackStrategy>) {
+        self.strategy = strategy;
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

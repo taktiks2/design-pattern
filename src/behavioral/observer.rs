@@ -29,6 +29,101 @@
 //! - **開放閉鎖原則 (OCP)**: 新しいObserverを追加してもSubjectは変更不要
 //! - **依存性逆転原則 (DIP)**: 具象ではなくObserverトレイトに依存
 
+/// オブザーバーのトレイト
+pub trait Observer {
+    fn update(&self, message: &str);
+}
+
+/// メール購読者
+pub struct EmailSubscriber {
+    email: String,
+}
+
+impl EmailSubscriber {
+    pub fn new(email: &str) -> Self {
+        EmailSubscriber {
+            email: email.to_string(),
+        }
+    }
+
+    pub fn email(&self) -> &str {
+        &self.email
+    }
+}
+
+impl Observer for EmailSubscriber {
+    fn update(&self, message: &str) {
+        println!("📧 メール送信 [{}]: {}", self.email, message);
+    }
+}
+
+/// SMS購読者
+pub struct SmsSubscriber {
+    phone: String,
+}
+
+impl SmsSubscriber {
+    pub fn new(phone: &str) -> Self {
+        SmsSubscriber {
+            phone: phone.to_string(),
+        }
+    }
+
+    pub fn phone(&self) -> &str {
+        &self.phone
+    }
+}
+
+impl Observer for SmsSubscriber {
+    fn update(&self, message: &str) {
+        println!("📱 SMS送信 [{}]: {}", self.phone, message);
+    }
+}
+
+/// ニュース配信元（Subject）
+pub struct NewsAgency {
+    subscribers: Vec<Box<dyn Observer>>,
+}
+
+impl NewsAgency {
+    pub fn new() -> Self {
+        NewsAgency {
+            subscribers: Vec::new(),
+        }
+    }
+
+    pub fn attach(&mut self, observer: Box<dyn Observer>) {
+        self.subscribers.push(observer);
+    }
+
+    pub fn detach(&mut self, index: usize) {
+        if index < self.subscribers.len() {
+            self.subscribers.remove(index);
+        }
+    }
+
+    pub fn notify_all(&self, message: &str) {
+        for subscriber in &self.subscribers {
+            subscriber.update(message);
+        }
+    }
+
+    pub fn publish_news(&mut self, news: &str) {
+        println!("\n📰 ニュース速報: {}", news);
+        self.notify_all(news);
+    }
+
+    pub fn subscriber_count(&self) -> usize {
+        self.subscribers.len()
+    }
+}
+
+impl Default for NewsAgency {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

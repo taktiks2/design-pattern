@@ -29,6 +29,191 @@
 //! - **単一責任原則 (SRP)**: 各コマンドは1つの操作のみを担当
 //! - **開放閉鎖原則 (OCP)**: 新しいコマンドを追加しても既存コードは変更不要
 
+use std::rc::Rc;
+use std::cell::RefCell;
+
+/// コマンドのトレイト
+pub trait Command {
+    fn execute(&self);
+    fn undo(&self);
+}
+
+/// 照明（受信者）
+#[derive(Clone)]
+pub struct Light {
+    is_on: Rc<RefCell<bool>>,
+}
+
+impl Light {
+    pub fn new() -> Self {
+        Light {
+            is_on: Rc::new(RefCell::new(false)),
+        }
+    }
+
+    pub fn turn_on(&self) {
+        *self.is_on.borrow_mut() = true;
+        println!("💡 照明をオンにしました");
+    }
+
+    pub fn turn_off(&self) {
+        *self.is_on.borrow_mut() = false;
+        println!("💡 照明をオフにしました");
+    }
+
+    pub fn is_on(&self) -> bool {
+        *self.is_on.borrow()
+    }
+}
+
+/// ライトをオンにするコマンド
+pub struct TurnOnCommand {
+    light: Light,
+}
+
+impl TurnOnCommand {
+    pub fn new(light: Light) -> Self {
+        TurnOnCommand { light }
+    }
+}
+
+impl Command for TurnOnCommand {
+    fn execute(&self) {
+        self.light.turn_on();
+    }
+
+    fn undo(&self) {
+        self.light.turn_off();
+    }
+}
+
+/// ライトをオフにするコマンド
+pub struct TurnOffCommand {
+    light: Light,
+}
+
+impl TurnOffCommand {
+    pub fn new(light: Light) -> Self {
+        TurnOffCommand { light }
+    }
+}
+
+impl Command for TurnOffCommand {
+    fn execute(&self) {
+        self.light.turn_off();
+    }
+
+    fn undo(&self) {
+        self.light.turn_on();
+    }
+}
+
+/// 扇風機（受信者）
+#[derive(Clone)]
+pub struct Fan {
+    speed: Rc<RefCell<u8>>, // 0: オフ, 1: 弱, 2: 中, 3: 強
+}
+
+impl Fan {
+    pub fn new() -> Self {
+        Fan {
+            speed: Rc::new(RefCell::new(0)),
+        }
+    }
+
+    pub fn high(&self) {
+        *self.speed.borrow_mut() = 3;
+        println!("🌀 扇風機を強風にしました");
+    }
+
+    pub fn off(&self) {
+        *self.speed.borrow_mut() = 0;
+        println!("🌀 扇風機をオフにしました");
+    }
+
+    pub fn speed(&self) -> u8 {
+        *self.speed.borrow()
+    }
+}
+
+/// 扇風機を強風にするコマンド
+pub struct FanHighCommand {
+    fan: Fan,
+}
+
+impl FanHighCommand {
+    pub fn new(fan: Fan) -> Self {
+        FanHighCommand { fan }
+    }
+}
+
+impl Command for FanHighCommand {
+    fn execute(&self) {
+        self.fan.high();
+    }
+
+    fn undo(&self) {
+        self.fan.off();
+    }
+}
+
+/// 扇風機をオフにするコマンド
+pub struct FanOffCommand {
+    fan: Fan,
+}
+
+impl FanOffCommand {
+    pub fn new(fan: Fan) -> Self {
+        FanOffCommand { fan }
+    }
+}
+
+impl Command for FanOffCommand {
+    fn execute(&self) {
+        self.fan.off();
+    }
+
+    fn undo(&self) {
+        self.fan.high();
+    }
+}
+
+/// リモコン（起動者）
+pub struct RemoteControl {
+    command: Option<Box<dyn Command>>,
+}
+
+impl RemoteControl {
+    pub fn new() -> Self {
+        RemoteControl {
+            command: None,
+        }
+    }
+
+    pub fn set_command(&mut self, command: Box<dyn Command>) {
+        self.command = Some(command);
+    }
+
+    pub fn press_button(&mut self) {
+        if let Some(ref command) = self.command {
+            command.execute();
+            // コマンドを履歴に追加（簡略化のため、再度設定する必要がある）
+        }
+    }
+
+    pub fn press_undo(&self) {
+        if let Some(ref command) = self.command {
+            command.undo();
+        }
+    }
+}
+
+impl Default for RemoteControl {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
