@@ -5,9 +5,93 @@
 // その具体的なクラスを指定せずに生成するためのインターフェースを提供する
 // 生成に関するデザインパターンです。
 //
-// Factory Methodパターンとの違い：
-// - Factory Method: 1つの製品を生成
-// - Abstract Factory: 関連する複数の製品を一貫して生成
+// ## Factory Methodパターンとの関係
+//
+// Abstract FactoryとFactory Methodは密接に関連していますが、異なる目的を持ちます：
+//
+// ### Factory Method（本プロジェクトのfactory.rs参照）
+// - **1つの製品**を生成する
+// - 例：CharacterFactory → Character（戦士、魔法使い、弓使い）
+//
+// ```rust
+// // Factory Methodの例
+// pub trait CharacterFactory {
+//     fn create_character(&self) -> Box<dyn Character>;  // 1つの製品
+// }
+//
+// let factory = WarriorFactory::new();
+// let character = factory.create_character();  // 戦士のみ生成
+// ```
+//
+// ### Abstract Factory（このファイル）
+// - **関連する複数の製品**を一貫して生成する
+// - 例：CivilizationFactory → Warrior + Building（戦士と建物のセット）
+//
+// ```rust
+// // Abstract Factoryの例
+// pub trait CivilizationFactory {
+//     fn create_warrior(&self) -> Box<dyn Warrior>;   // 製品1
+//     fn create_building(&self) -> Box<dyn Building>; // 製品2
+// }
+//
+// let factory = JapaneseFactory::new();
+// let warrior = factory.create_warrior();   // 侍
+// let building = factory.create_building(); // 城
+// // ↑ 両方とも「日本」という同じファミリーから生成される
+// ```
+//
+// ### 構造的な違いの比較
+//
+// ```
+// Factory Method パターン
+// ├─ WarriorFactory → Warrior
+// ├─ MageFactory → Mage
+// └─ ArcherFactory → Archer
+//    (各ファクトリーは1種類のキャラクターのみ生成)
+//
+// Abstract Factory パターン
+// ├─ JapaneseFactory
+// │   ├─ create_warrior() → Samurai（侍）
+// │   └─ create_building() → JapaneseCastle（城）
+// └─ WesternFactory
+//     ├─ create_warrior() → Knight（騎士）
+//     └─ create_building() → WesternCastle（城塞）
+//    (各ファクトリーは複数の関連製品を生成)
+// ```
+//
+// ### 重要な洞察：Abstract Factory = 複数のFactory Methodの集合
+//
+// Abstract Factoryの各メソッドは、実質的にFactory Methodです：
+//
+// ```rust
+// pub trait CivilizationFactory {
+//     fn create_warrior(&self) -> Box<dyn Warrior>;  // ← これはFactory Method
+//     fn create_building(&self) -> Box<dyn Building>; // ← これもFactory Method
+// }
+// ```
+//
+// つまり、**Abstract Factory = 複数のFactory Methodをまとめたもの**と考えられます。
+//
+// ### いつどちらを使うか
+//
+// | 状況 | 使うパターン |
+// |------|------------|
+// | **単一の製品**を生成したい | Factory Method |
+// | **関連する複数の製品**を一貫して生成したい | Abstract Factory |
+// | 製品ファミリーの一貫性が重要 | Abstract Factory |
+// | シンプルな生成ロジック | Factory Method |
+//
+// ### 実用例の比較
+//
+// **Factory Method が適している場合**:
+// - ログ出力クラス（FileLogger, ConsoleLogger, DatabaseLogger）
+// - データパーサー（JSONParser, XMLParser, YAMLParser）
+// - 単一のオブジェクトを生成するケース
+//
+// **Abstract Factory が適している場合**:
+// - GUIライブラリ（WindowsButton + WindowsScrollbar, MacButton + MacScrollbar）
+// - データベース接続（Connection + Command + Transaction のセット）
+// - テーマシステム（LightButton + LightPanel, DarkButton + DarkPanel）
 //
 // ## このパターンを使うべき場合
 //

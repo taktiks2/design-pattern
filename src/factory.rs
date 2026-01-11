@@ -4,6 +4,54 @@
 /// これにより、生成するオブジェクトのクラスを変更する際に、
 /// クライアントコードを変更する必要がなくなります。
 ///
+/// ## Abstract Factoryパターンとの関係
+///
+/// Factory MethodとAbstract Factoryは、どちらも生成パターンですが目的が異なります：
+///
+/// ### Factory Method（このファイル）
+/// - **1つの製品タイプ**を生成する
+/// - 製品の種類（戦士、魔法使い、弓使い）は異なるが、すべて同じインターフェース（Character）
+///
+/// ```rust
+/// // このファイルの例
+/// pub trait CharacterFactory {
+///     fn create_character(&self) -> Box<dyn Character>;  // 1つの製品
+/// }
+///
+/// let warrior = WarriorFactory::new().create_character();
+/// let mage = MageFactory::new().create_character();
+/// // ↑ 異なるキャラクターだが、どちらもCharacterトレイトを実装
+/// ```
+///
+/// ### Abstract Factory（abstract_factory.rs参照）
+/// - **関連する複数の製品**を一貫して生成する
+/// - 製品ファミリー（日本、西洋）ごとに、複数の関連製品（戦士、建物）を生成
+///
+/// ```rust
+/// // Abstract Factoryの例
+/// pub trait CivilizationFactory {
+///     fn create_warrior(&self) -> Box<dyn Warrior>;   // 製品1
+///     fn create_building(&self) -> Box<dyn Building>; // 製品2
+/// }
+///
+/// let japanese = JapaneseFactory::new();
+/// let samurai = japanese.create_warrior();  // 侍
+/// let castle = japanese.create_building();  // 城
+/// // ↑ 両方とも「日本」というファミリーから生成され、一貫性がある
+/// ```
+///
+/// ### いつFactory Methodを使うべきか
+///
+/// - **単一の製品タイプ**を生成したい場合
+/// - シンプルなファクトリーパターンで十分な場合
+/// - 製品間の一貫性を気にしなくて良い場合
+///
+/// ### いつAbstract Factoryを使うべきか
+///
+/// - **関連する複数の製品**を生成したい場合
+/// - 製品ファミリーの一貫性が重要な場合（WindowsのボタンとMacのスクロールバーが混在しないように）
+/// - ファミリー全体を切り替えたい場合（テーマ、環境など）
+///
 /// ## Factoryパターンの本質的な利点：Open/Closed原則
 ///
 /// このパターンは**拡張に対して開いており、変更に対して閉じている**というOCP原則を実現します：
