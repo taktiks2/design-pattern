@@ -58,6 +58,132 @@
 // - `#[derive(Clone)]`で自動実装可能
 // - カスタムクローンロジックが必要な場合は手動実装
 // - Deep copyが必要な場合は内部のフィールドもクローン
+//
+// ## RustにおけるPrototypeパターンの利点
+//
+// Rustの`Clone`トレイトは、他の言語と比較してPrototypeパターンの実装を
+// 非常に簡単かつ安全にします。
+//
+// ### 1. 自動実装が可能
+// ```rust
+// #[derive(Clone)]  // これだけでCloneが実装される
+// pub struct Enemy {
+//     name: String,
+//     equipment: Vec<String>,
+// }
+// ```
+//
+// ### 2. Deep Copyが自動的に行われる
+// - `String`や`Vec<T>`などの標準型は、すでに`Clone`を実装
+// - `#[derive(Clone)]`は全フィールドに対して再帰的に`clone()`を呼ぶ
+// - プログラマが手動でdeep copyロジックを書く必要がない
+//
+// ### 3. 型安全性とコンパイル時チェック
+// - コンパイル時にClone可能かチェックされる
+// - 実行時エラーが発生しにくい
+// - 所有権システムにより、クローンの独立性が保証される
+//
+// ## 他の言語との比較
+//
+// ### Java
+// ```java
+// public class Enemy implements Cloneable {
+//     private String name;
+//     private List<String> equipment;
+//
+//     @Override
+//     public Enemy clone() {
+//         try {
+//             Enemy cloned = (Enemy) super.clone();
+//             // デフォルトはshallow copyなので、手動でdeep copyが必要
+//             cloned.equipment = new ArrayList<>(this.equipment);
+//             return cloned;
+//         } catch (CloneNotSupportedException e) {
+//             throw new RuntimeException(e);
+//         }
+//     }
+// }
+// ```
+// - デフォルトは**shallow copy**
+// - Deep copyは手動実装が必要
+// - 例外処理が必要
+//
+// ### C++
+// ```cpp
+// class Enemy {
+// private:
+//     std::string name;
+//     std::vector<std::string> equipment;
+//
+// public:
+//     // コピーコンストラクタを手動実装
+//     Enemy(const Enemy& other)
+//         : name(other.name),
+//           equipment(other.equipment) {
+//     }
+// };
+// ```
+// - コピーコンストラクタの実装が必要
+// - 複雑なケースでは手動でdeep copyを実装
+//
+// ### Python
+// ```python
+// import copy
+//
+// class Enemy:
+//     def __init__(self, name, equipment):
+//         self.name = name
+//         self.equipment = equipment
+//
+// # shallow copy
+// enemy2 = copy.copy(enemy1)
+//
+// # deep copyが必要な場合
+// enemy2 = copy.deepcopy(enemy1)
+// ```
+// - `copy`と`deepcopy`を使い分ける必要がある
+// - 動的型付けのため、実行時エラーの可能性
+//
+// ## 注意が必要なケース
+//
+// Rustでもすべてが自動というわけではありません。
+// 参照カウント型（`Rc`、`Arc`）を使う場合：
+//
+// ```rust
+// use std::rc::Rc;
+//
+// #[derive(Clone)]
+// struct Enemy {
+//     name: String,
+//     // Rc<T>のcloneは参照カウントを増やすだけ（shallow copy）
+//     shared_data: Rc<Vec<String>>,
+// }
+// ```
+//
+// この場合、カスタムクローンロジックが必要：
+//
+// ```rust
+// impl Clone for Enemy {
+//     fn clone(&self) -> Self {
+//         Self {
+//             name: self.name.clone(),
+//             // 新しいRcを作成してdeep copy
+//             shared_data: Rc::new((*self.shared_data).clone()),
+//         }
+//     }
+// }
+// ```
+//
+// ## まとめ
+//
+// ✅ Rustは他の言語に比べてPrototypeパターンが簡単
+// - `#[derive(Clone)]`で自動実装
+// - 標準型のdeep copyが自動
+// - コンパイル時の型チェック
+// - 所有権システムによる独立性の保証
+//
+// ただし、参照カウント型や特殊なケースでは、
+// カスタム実装が必要になることもあります。
 
 /// ゲームの敵キャラクターを表す構造体
 ///
