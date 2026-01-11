@@ -30,6 +30,221 @@
 //! - **単一責任原則 (SRP)**: 各ハンドラーは1つのレベルの処理のみ担当
 //! - **開放閉鎖原則 (OCP)**: 新しいハンドラーを追加してもチェーンは変更不要
 
+/// サポートリクエスト
+pub struct Request {
+    description: String,
+    priority: u8, // 1: 低, 2: 中, 3: 高
+}
+
+impl Request {
+    pub fn new(description: String, priority: u8) -> Self {
+        Request {
+            description,
+            priority,
+        }
+    }
+
+    pub fn description(&self) -> &str {
+        &self.description
+    }
+
+    pub fn priority(&self) -> u8 {
+        self.priority
+    }
+}
+
+/// サポートハンドラーのトレイト
+pub trait SupportHandler {
+    fn handle(&self, request: Request) -> String;
+    fn set_next(&mut self, next: Box<dyn SupportHandler>);
+}
+
+/// レベル1サポート
+pub struct Level1Support {
+    next: Option<Box<dyn SupportHandler>>,
+}
+
+impl Level1Support {
+    pub fn new() -> Self {
+        Level1Support { next: None }
+    }
+}
+
+impl SupportHandler for Level1Support {
+    fn handle(&self, request: Request) -> String {
+        if request.priority() == 1 {
+            format!("レベル1サポートが対応: {}", request.description())
+        } else if let Some(ref next) = self.next {
+            next.handle(request)
+        } else {
+            format!("処理できません: {}", request.description())
+        }
+    }
+
+    fn set_next(&mut self, next: Box<dyn SupportHandler>) {
+        self.next = Some(next);
+    }
+}
+
+/// レベル2サポート
+pub struct Level2Support {
+    next: Option<Box<dyn SupportHandler>>,
+}
+
+impl Level2Support {
+    pub fn new() -> Self {
+        Level2Support { next: None }
+    }
+}
+
+impl SupportHandler for Level2Support {
+    fn handle(&self, request: Request) -> String {
+        if request.priority() == 2 {
+            format!("レベル2サポートが対応: {}", request.description())
+        } else if let Some(ref next) = self.next {
+            next.handle(request)
+        } else {
+            format!("処理できません: {}", request.description())
+        }
+    }
+
+    fn set_next(&mut self, next: Box<dyn SupportHandler>) {
+        self.next = Some(next);
+    }
+}
+
+/// マネージャーサポート
+pub struct ManagerSupport {
+    next: Option<Box<dyn SupportHandler>>,
+}
+
+impl ManagerSupport {
+    pub fn new() -> Self {
+        ManagerSupport { next: None }
+    }
+}
+
+impl SupportHandler for ManagerSupport {
+    fn handle(&self, request: Request) -> String {
+        if request.priority() == 3 {
+            format!("マネージャーが対応: {}", request.description())
+        } else if let Some(ref next) = self.next {
+            next.handle(request)
+        } else {
+            format!("対応不可: {}", request.description())
+        }
+    }
+
+    fn set_next(&mut self, next: Box<dyn SupportHandler>) {
+        self.next = Some(next);
+    }
+}
+
+/// ログレベル
+#[derive(Debug, PartialEq, PartialOrd)]
+pub enum LogLevel {
+    Info = 1,
+    Warning = 2,
+    Error = 3,
+}
+
+/// ロガーのトレイト
+pub trait Logger {
+    fn log(&self, message: String, level: LogLevel) -> String;
+    fn set_next(&mut self, next: Box<dyn Logger>);
+}
+
+/// INFOロガー
+pub struct InfoLogger {
+    next: Option<Box<dyn Logger>>,
+}
+
+impl InfoLogger {
+    pub fn new() -> Self {
+        InfoLogger { next: None }
+    }
+}
+
+impl Logger for InfoLogger {
+    fn log(&self, message: String, level: LogLevel) -> String {
+        let result = if level >= LogLevel::Info {
+            format!("INFO: {}", message)
+        } else {
+            String::new()
+        };
+
+        if let Some(ref next) = self.next {
+            let next_result = next.log(message, level);
+            if !next_result.is_empty() {
+                return next_result;
+            }
+        }
+        
+        result
+    }
+
+    fn set_next(&mut self, next: Box<dyn Logger>) {
+        self.next = Some(next);
+    }
+}
+
+/// WARNINGロガー
+pub struct WarningLogger {
+    next: Option<Box<dyn Logger>>,
+}
+
+impl WarningLogger {
+    pub fn new() -> Self {
+        WarningLogger { next: None }
+    }
+}
+
+impl Logger for WarningLogger {
+    fn log(&self, message: String, level: LogLevel) -> String {
+        let result = if level >= LogLevel::Warning {
+            format!("WARNING: {}", message)
+        } else {
+            String::new()
+        };
+
+        if let Some(ref next) = self.next {
+            let next_result = next.log(message, level);
+            if !next_result.is_empty() {
+                return next_result;
+            }
+        }
+        
+        result
+    }
+
+    fn set_next(&mut self, next: Box<dyn Logger>) {
+        self.next = Some(next);
+    }
+}
+
+/// ERRORロガー
+pub struct ErrorLogger;
+
+impl ErrorLogger {
+    pub fn new() -> Self {
+        ErrorLogger
+    }
+}
+
+impl Logger for ErrorLogger {
+    fn log(&self, message: String, level: LogLevel) -> String {
+        if level >= LogLevel::Error {
+            format!("ERROR: {}", message)
+        } else {
+            String::new()
+        }
+    }
+
+    fn set_next(&mut self, _next: Box<dyn Logger>) {
+        // ErrorLoggerは最後のハンドラーなので何もしない
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -34,6 +34,127 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+/// ユーザー（簡略化版）
+pub struct User {
+    name: String,
+}
+
+impl User {
+    pub fn new(name: String, _chatroom: Rc<RefCell<ChatRoom>>) -> Rc<RefCell<Self>> {
+        Rc::new(RefCell::new(User { name }))
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn send(&self, message: String) {
+        println!("{} が送信: {}", self.name, message);
+    }
+
+    pub fn receive(&self, sender: &str, message: &str) {
+        println!("{} が {} から受信: {}", self.name, sender, message);
+    }
+}
+
+/// チャットルーム（Mediator）
+pub struct ChatRoom {
+    name: String,
+    users: Vec<String>, // 簡略化のため名前のみ保持
+}
+
+impl ChatRoom {
+    pub fn new(name: String) -> Self {
+        ChatRoom {
+            name,
+            users: Vec::new(),
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn register_user(&mut self, user: Rc<RefCell<User>>) {
+        let name = user.borrow().name().to_string();
+        self.users.push(name);
+    }
+
+    pub fn user_count(&self) -> usize {
+        self.users.len()
+    }
+
+    pub fn broadcast(&self, sender: String, message: String) {
+        for user_name in &self.users {
+            if user_name != &sender {
+                println!("{} に配信: {}", user_name, message);
+            }
+        }
+    }
+}
+
+/// 飛行機（簡略化版）
+pub struct Aircraft {
+    flight_number: String,
+}
+
+impl Aircraft {
+    pub fn new(flight_number: String, _control_tower: Rc<RefCell<ControlTower>>) -> Rc<RefCell<Self>> {
+        Rc::new(RefCell::new(Aircraft { flight_number }))
+    }
+
+    pub fn flight_number(&self) -> &str {
+        &self.flight_number
+    }
+
+    pub fn request_landing(&self) {
+        println!("{} が着陸許可を要求", self.flight_number);
+    }
+
+    pub fn receive_permission(&self) {
+        println!("{} が着陸許可を受信", self.flight_number);
+    }
+}
+
+/// 管制塔（Mediator）
+pub struct ControlTower {
+    aircraft_list: Vec<String>, // 簡略化のため便名のみ保持
+}
+
+impl ControlTower {
+    pub fn new() -> Self {
+        ControlTower {
+            aircraft_list: Vec::new(),
+        }
+    }
+
+    pub fn register_aircraft(&mut self, aircraft: Rc<RefCell<Aircraft>>) {
+        let flight_number = aircraft.borrow().flight_number().to_string();
+        self.aircraft_list.push(flight_number);
+    }
+
+    pub fn aircraft_count(&self) -> usize {
+        self.aircraft_list.len()
+    }
+
+    pub fn request_landing(&self, flight_number: String) {
+        println!("管制塔: {} の着陸を許可", flight_number);
+        
+        // 他の飛行機に待機を通知（簡略化）
+        for aircraft_flight in &self.aircraft_list {
+            if aircraft_flight != &flight_number {
+                println!("  → {} に待機を指示", aircraft_flight);
+            }
+        }
+    }
+}
+
+impl Default for ControlTower {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -50,7 +171,10 @@ mod tests {
         chatroom.borrow_mut().register_user(bob.clone());
         
         // Aliceがメッセージを送信
-        alice.borrow_mut().send("こんにちは！".to_string());
+        alice.borrow().send("こんにちは！".to_string());
+        
+        // チャットルームを介してブロードキャスト
+        chatroom.borrow().broadcast("Alice".to_string(), "こんにちは！".to_string());
         
         // メッセージ履歴を確認（実装による）
         assert_eq!(chatroom.borrow().user_count(), 2);
@@ -72,9 +196,11 @@ mod tests {
         assert_eq!(chatroom.borrow().user_count(), 3);
         
         // 各ユーザーがメッセージを送信
-        alice.borrow_mut().send("プロジェクト開始".to_string());
-        bob.borrow_mut().send("了解しました".to_string());
-        charlie.borrow_mut().send("準備完了".to_string());
+        alice.borrow().send("プロジェクト開始".to_string());
+        chatroom.borrow().broadcast("Alice".to_string(), "プロジェクト開始".to_string());
+        
+        bob.borrow().send("了解しました".to_string());
+        charlie.borrow().send("準備完了".to_string());
     }
 
     #[test]
@@ -89,7 +215,10 @@ mod tests {
         control_tower.borrow_mut().register_aircraft(flight2.clone());
         
         // 飛行機が管制塔に着陸許可を要求
-        flight1.borrow_mut().request_landing();
+        flight1.borrow().request_landing();
+        
+        // 管制塔が許可を出す
+        control_tower.borrow().request_landing("JAL123".to_string());
         
         assert_eq!(control_tower.borrow().aircraft_count(), 2);
     }
@@ -114,8 +243,10 @@ mod tests {
         chatroom.borrow_mut().register_user(bob.clone());
         
         // ユーザーは互いを直接知らない（Mediatorを通してのみ通信）
-        alice.borrow_mut().send("質問があります".to_string());
-        bob.borrow_mut().send("どうぞ".to_string());
+        alice.borrow().send("質問があります".to_string());
+        chatroom.borrow().broadcast("Alice".to_string(), "質問があります".to_string());
+        
+        bob.borrow().send("どうぞ".to_string());
         
         // Mediatorが仲介することで疎結合を実現
     }

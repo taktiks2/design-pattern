@@ -20,6 +20,143 @@
 //! - **単一責任原則 (SRP)**: 走査の責任をイテレータに分離
 //! - **インターフェース分離原則 (ISP)**: 必要な走査機能のみを提供
 
+/// 本
+#[derive(Clone)]
+pub struct Book {
+    title: String,
+}
+
+impl Book {
+    pub fn new(title: String) -> Self {
+        Book { title }
+    }
+
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+}
+
+/// 本棚
+pub struct BookShelf {
+    books: Vec<Book>,
+}
+
+impl BookShelf {
+    pub fn new() -> Self {
+        BookShelf { books: Vec::new() }
+    }
+
+    pub fn add_book(&mut self, book: Book) {
+        self.books.push(book);
+    }
+
+    /// イテレータを取得
+    pub fn iter(&self) -> BookShelfIterator {
+        BookShelfIterator {
+            books: &self.books,
+            index: 0,
+        }
+    }
+}
+
+impl Default for BookShelf {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// 本棚のイテレータ
+pub struct BookShelfIterator<'a> {
+    books: &'a Vec<Book>,
+    index: usize,
+}
+
+impl<'a> Iterator for BookShelfIterator<'a> {
+    type Item = &'a Book;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.index < self.books.len() {
+            let book = &self.books[self.index];
+            self.index += 1;
+            Some(book)
+        } else {
+            None
+        }
+    }
+}
+
+/// 曲
+#[derive(Clone)]
+pub struct Song {
+    title: String,
+    artist: String,
+}
+
+impl Song {
+    pub fn new(title: String, artist: String) -> Self {
+        Song { title, artist }
+    }
+
+    pub fn title(&self) -> &str {
+        &self.title
+    }
+
+    pub fn artist(&self) -> &str {
+        &self.artist
+    }
+}
+
+/// プレイリスト
+pub struct Playlist {
+    name: String,
+    songs: Vec<Song>,
+}
+
+impl Playlist {
+    pub fn new(name: String) -> Self {
+        Playlist {
+            name,
+            songs: Vec::new(),
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn add_song(&mut self, song: Song) {
+        self.songs.push(song);
+    }
+
+    /// イテレータを取得
+    pub fn iter(&self) -> PlaylistIterator {
+        PlaylistIterator {
+            songs: &self.songs,
+            index: 0,
+        }
+    }
+}
+
+/// プレイリストのイテレータ
+pub struct PlaylistIterator<'a> {
+    songs: &'a Vec<Song>,
+    index: usize,
+}
+
+impl<'a> Iterator for PlaylistIterator<'a> {
+    type Item = &'a Song;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        if self.index < self.songs.len() {
+            let song = &self.songs[self.index];
+            self.index += 1;
+            Some(song)
+        } else {
+            None
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
