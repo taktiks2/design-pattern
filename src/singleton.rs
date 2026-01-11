@@ -12,7 +12,6 @@ use std::sync::OnceLock;
 /// 2. **一貫性**: 同じ設定値をプログラム全体で共有する必要がある
 /// 3. **初期化コスト**: 設定ファイルの読み込みは1度だけ行うべき
 /// 4. **メモリ効率**: 設定を複数のインスタンスで持つ必要がない
-
 /// アプリケーションの環境（開発/本番）
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Environment {
@@ -123,7 +122,10 @@ impl AppConfig {
         println!("  アプリ名: {}", self.app_name);
         println!("  バージョン: {}", self.version);
         println!("  最大接続数: {}", self.max_connections);
-        println!("  デバッグモード: {}", if self.debug_mode { "ON" } else { "OFF" });
+        println!(
+            "  デバッグモード: {}",
+            if self.debug_mode { "ON" } else { "OFF" }
+        );
         println!("  環境: {:?}", self.environment);
     }
 
@@ -155,8 +157,7 @@ mod tests {
 
         // ポインタアドレスが同じであることを確認
         assert_eq!(
-            config1 as *const AppConfig,
-            config2 as *const AppConfig,
+            config1 as *const AppConfig, config2 as *const AppConfig,
             "両方のインスタンスは同じオブジェクトを指すべき"
         );
     }

@@ -82,7 +82,7 @@ pub trait Building {
 pub trait CivilizationFactory {
     /// この文明の戦士を生成
     fn create_warrior(&self) -> Box<dyn Warrior>;
-    
+
     /// この文明の建物を生成
     fn create_building(&self) -> Box<dyn Building>;
 }
@@ -216,7 +216,7 @@ mod tests {
 
         // 日本の戦士を生成
         let warrior = factory.create_warrior();
-        
+
         // 日本の戦士であることを確認
         assert_eq!(warrior.name(), "侍");
         assert_eq!(warrior.weapon(), "刀");
@@ -229,7 +229,7 @@ mod tests {
 
         // 日本の建物を生成
         let building = factory.create_building();
-        
+
         // 日本の建物であることを確認
         assert_eq!(building.name(), "城");
         assert_eq!(building.description(), "防御力の高い日本の城");
@@ -242,7 +242,7 @@ mod tests {
 
         // 西洋の戦士を生成
         let warrior = factory.create_warrior();
-        
+
         // 西洋の戦士であることを確認
         assert_eq!(warrior.name(), "騎士");
         assert_eq!(warrior.weapon(), "剣と盾");
@@ -255,7 +255,7 @@ mod tests {
 
         // 西洋の建物を生成
         let building = factory.create_building();
-        
+
         // 西洋の建物であることを確認
         assert_eq!(building.name(), "城塞");
         assert_eq!(building.description(), "堅固な石造りの城塞");
@@ -271,7 +271,7 @@ mod tests {
         // 両方とも日本の要素であることを確認
         assert!(warrior.name().contains("侍"));
         assert!(building.name().contains("城"));
-        
+
         let western_factory = WesternFactory::new();
         let warrior = western_factory.create_warrior();
         let building = western_factory.create_building();
@@ -290,10 +290,7 @@ mod tests {
         ];
 
         // 各ファクトリーから戦士を生成
-        let warriors: Vec<_> = factories
-            .iter()
-            .map(|f| f.create_warrior())
-            .collect();
+        let warriors: Vec<_> = factories.iter().map(|f| f.create_warrior()).collect();
 
         // 2つの異なる戦士が生成されたことを確認
         assert_eq!(warriors.len(), 2);
@@ -304,10 +301,10 @@ mod tests {
     fn test_multiple_units_from_same_factory() {
         // 同じファクトリーから複数のユニットを生成
         let factory = JapaneseFactory::new();
-        
+
         let warrior1 = factory.create_warrior();
         let warrior2 = factory.create_warrior();
-        
+
         // 同じタイプの戦士が生成される
         assert_eq!(warrior1.name(), warrior2.name());
         assert_eq!(warrior1.weapon(), warrior2.weapon());
@@ -324,7 +321,7 @@ mod tests {
 
         // 戦士の名前が異なることを確認
         assert_ne!(japanese_warrior.name(), western_warrior.name());
-        
+
         // 武器が異なることを確認
         assert_ne!(japanese_warrior.weapon(), western_warrior.weapon());
 

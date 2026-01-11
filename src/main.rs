@@ -34,7 +34,10 @@ fn demo_singleton() {
     println!("  アプリ名: {}", config1.app_name());
     println!("  バージョン: {}", config1.version());
     println!("  最大接続数: {}", config1.max_connections());
-    println!("  デバッグモード: {}", if config1.is_debug_mode() { "ON" } else { "OFF" });
+    println!(
+        "  デバッグモード: {}",
+        if config1.is_debug_mode() { "ON" } else { "OFF" }
+    );
     println!("  環境: {:?}", config1.environment());
 
     println!("\n✓ Singletonパターンにより、アプリケーション全体で同じ設定を共有できました");
