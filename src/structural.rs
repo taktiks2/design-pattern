@@ -121,7 +121,7 @@ pub fn demo_composite() {
     println!("個別と複合を統一的に扱えるようにします。\n");
 
     // プロジェクトディレクトリ構造を作成
-    let mut root = Directory::new("design-patterns");
+    let mut root = Directory::new("design-pattern");
 
     // srcディレクトリ
     let mut src = Directory::new("src");
