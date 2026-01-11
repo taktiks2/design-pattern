@@ -1,5 +1,3 @@
-pub mod abstract_factory;
-pub mod builder;
-pub mod factory;
-pub mod prototype;
-pub mod singleton;
+pub mod behavioral;
+pub mod creational;
+pub mod structural;
