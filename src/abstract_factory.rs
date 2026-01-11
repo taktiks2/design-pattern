@@ -46,6 +46,165 @@
 // let building = japanese_factory.create_building();
 // ```
 
+/// 戦士の共通インターフェース
+///
+/// 各文明の戦士が実装すべきトレイト。
+/// 文明ごとに異なる名前や武器を持つ。
+pub trait Warrior {
+    fn name(&self) -> &str;
+    fn weapon(&self) -> &str;
+}
+
+/// 建物の共通インターフェース
+///
+/// 各文明の建物が実装すべきトレイト。
+/// 文明ごとに異なる名前や説明を持つ。
+pub trait Building {
+    fn name(&self) -> &str;
+    fn description(&self) -> &str;
+}
+
+/// 文明ファクトリーのインターフェース
+///
+/// Abstract Factoryパターンの核となるトレイト。
+/// 各文明は、このトレイトを実装することで、
+/// 関連する製品（戦士と建物）を一貫して生成できる。
+///
+/// ## トレイトオブジェクトとしての使用
+///
+/// このトレイトは`Box<dyn CivilizationFactory>`として使用できるため、
+/// 実行時に動的にファクトリーを選択できます。
+///
+/// ```rust
+/// let factory: Box<dyn CivilizationFactory> = Box::new(JapaneseFactory::new());
+/// let warrior = factory.create_warrior();
+/// ```
+pub trait CivilizationFactory {
+    /// この文明の戦士を生成
+    fn create_warrior(&self) -> Box<dyn Warrior>;
+    
+    /// この文明の建物を生成
+    fn create_building(&self) -> Box<dyn Building>;
+}
+
+// ========================================
+// 日本の文明
+// ========================================
+
+/// 日本の戦士（侍）
+pub struct Samurai;
+
+impl Warrior for Samurai {
+    fn name(&self) -> &str {
+        "侍"
+    }
+
+    fn weapon(&self) -> &str {
+        "刀"
+    }
+}
+
+/// 日本の建物（城）
+pub struct JapaneseCastle;
+
+impl Building for JapaneseCastle {
+    fn name(&self) -> &str {
+        "城"
+    }
+
+    fn description(&self) -> &str {
+        "防御力の高い日本の城"
+    }
+}
+
+/// 日本の文明ファクトリー
+///
+/// 日本の戦士（侍）と建物（城）を生成する。
+/// このファクトリーから生成される製品は、
+/// すべて日本の文明に関連したものになる。
+pub struct JapaneseFactory;
+
+impl JapaneseFactory {
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Default for JapaneseFactory {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl CivilizationFactory for JapaneseFactory {
+    fn create_warrior(&self) -> Box<dyn Warrior> {
+        Box::new(Samurai)
+    }
+
+    fn create_building(&self) -> Box<dyn Building> {
+        Box::new(JapaneseCastle)
+    }
+}
+
+// ========================================
+// 西洋の文明
+// ========================================
+
+/// 西洋の戦士（騎士）
+pub struct Knight;
+
+impl Warrior for Knight {
+    fn name(&self) -> &str {
+        "騎士"
+    }
+
+    fn weapon(&self) -> &str {
+        "剣と盾"
+    }
+}
+
+/// 西洋の建物（城塞）
+pub struct WesternCastle;
+
+impl Building for WesternCastle {
+    fn name(&self) -> &str {
+        "城塞"
+    }
+
+    fn description(&self) -> &str {
+        "堅固な石造りの城塞"
+    }
+}
+
+/// 西洋の文明ファクトリー
+///
+/// 西洋の戦士（騎士）と建物（城塞）を生成する。
+/// このファクトリーから生成される製品は、
+/// すべて西洋の文明に関連したものになる。
+pub struct WesternFactory;
+
+impl WesternFactory {
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Default for WesternFactory {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl CivilizationFactory for WesternFactory {
+    fn create_warrior(&self) -> Box<dyn Warrior> {
+        Box::new(Knight)
+    }
+
+    fn create_building(&self) -> Box<dyn Building> {
+        Box::new(WesternCastle)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
