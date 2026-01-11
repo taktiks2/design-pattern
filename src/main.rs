@@ -1,6 +1,7 @@
 use design_patterns::{
     builder::HouseBuilder,
     factory::{ArcherFactory, CharacterFactory, MageFactory, WarriorFactory},
+    prototype::Enemy,
     singleton,
 };
 
@@ -8,6 +9,7 @@ fn main() {
     demo_singleton();
     demo_factory();
     demo_builder();
+    demo_prototype();
 }
 
 /// Singletonパターンのデモ
@@ -132,4 +134,86 @@ fn print_house_info(house: &design_patterns::builder::House) {
             "なし"
         }
     );
+}
+
+/// Prototypeパターンのデモ
+fn demo_prototype() {
+    println!("\n\n=== Prototypeパターンのデモ ===\n");
+
+    // ベースとなる敵キャラクターを作成
+    println!("1. プロトタイプ（原型）となる敵を作成:");
+    let goblin_prototype = Enemy::new("ゴブリン".to_string(), 100, 10);
+    print_enemy_info(&goblin_prototype, "プロトタイプ");
+
+    // プロトタイプから複数の敵をクローン
+    println!("\n2. プロトタイプから複数の敵をクローン:");
+    let mut goblin1 = goblin_prototype.clone();
+    goblin1.set_position(10, 20);
+
+    let mut goblin2 = goblin_prototype.clone();
+    goblin2.set_position(30, 40);
+
+    let mut goblin3 = goblin_prototype.clone();
+    goblin3.set_position(50, 60);
+
+    print_enemy_info(&goblin1, "ゴブリン1");
+    print_enemy_info(&goblin2, "ゴブリン2");
+    print_enemy_info(&goblin3, "ゴブリン3");
+
+    // クローンの独立性を確認
+    println!("\n3. クローンの独立性を確認:");
+    println!("  ゴブリン1にダメージを与える...");
+    goblin1.set_health(50);
+
+    println!("  プロトタイプの体力: {}", goblin_prototype.health());
+    println!("  ゴブリン1の体力: {} (変更された)", goblin1.health());
+    println!("  ゴブリン2の体力: {} (影響なし)", goblin2.health());
+    println!("\n  ✓ クローンは元のオブジェクトから独立しています");
+
+    // 装備付きの敵をクローン
+    println!("\n4. 装備付きの敵をクローン:");
+    let mut knight_prototype = Enemy::new("騎士".to_string(), 200, 25);
+    knight_prototype.add_equipment("剣".to_string());
+    knight_prototype.add_equipment("盾".to_string());
+    knight_prototype.set_position(0, 0);
+
+    print_enemy_with_equipment(&knight_prototype, "騎士プロトタイプ");
+
+    let mut knight_clone = knight_prototype.clone();
+    knight_clone.set_position(100, 100);
+    knight_clone.add_equipment("兜".to_string());
+
+    print_enemy_with_equipment(&knight_clone, "騎士クローン");
+
+    println!(
+        "\n  プロトタイプの装備数: {}",
+        knight_prototype.equipment().len()
+    );
+    println!(
+        "  クローンの装備数: {} (独立してアイテムを追加)",
+        knight_clone.equipment().len()
+    );
+
+    println!("\n✓ Prototypeパターンにより、複雑なオブジェクトを効率的に複製できました");
+}
+
+/// 敵の基本情報を表示するヘルパー関数
+fn print_enemy_info(enemy: &Enemy, label: &str) {
+    println!("  [{}]", label);
+    println!("    名前: {}", enemy.name());
+    println!("    体力: {}", enemy.health());
+    println!("    攻撃力: {}", enemy.attack_power());
+    let (x, y) = enemy.position();
+    println!("    位置: ({}, {})", x, y);
+}
+
+/// 敵の装備情報も含めて表示するヘルパー関数
+fn print_enemy_with_equipment(enemy: &Enemy, label: &str) {
+    println!("  [{}]", label);
+    println!("    名前: {}", enemy.name());
+    println!("    体力: {}", enemy.health());
+    println!("    攻撃力: {}", enemy.attack_power());
+    let (x, y) = enemy.position();
+    println!("    位置: ({}, {})", x, y);
+    println!("    装備: {:?}", enemy.equipment());
 }
