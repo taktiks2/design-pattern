@@ -59,7 +59,71 @@
 // - カスタムクローンロジックが必要な場合は手動実装
 // - Deep copyが必要な場合は内部のフィールドもクローン
 
-// TODO: 実装はテスト通過後に行う
+/// ゲームの敵キャラクターを表す構造体
+///
+/// Prototypeパターンの例として、敵キャラクターのクローンを作成できる。
+/// `Clone`トレイトを実装することで、既存の敵から新しい敵を複製できる。
+#[derive(Clone, Debug)]
+pub struct Enemy {
+    name: String,
+    health: i32,
+    attack_power: i32,
+    position: Option<(i32, i32)>,
+    equipment: Vec<String>,
+}
+
+impl Enemy {
+    /// 新しい敵キャラクターを作成
+    pub fn new(name: String, health: i32, attack_power: i32) -> Self {
+        Self {
+            name,
+            health,
+            attack_power,
+            position: None,
+            equipment: Vec::new(),
+        }
+    }
+
+    /// 敵の名前を取得
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// 敵の体力を取得
+    pub fn health(&self) -> i32 {
+        self.health
+    }
+
+    /// 敵の攻撃力を取得
+    pub fn attack_power(&self) -> i32 {
+        self.attack_power
+    }
+
+    /// 敵の体力を設定
+    pub fn set_health(&mut self, health: i32) {
+        self.health = health;
+    }
+
+    /// 敵の位置を取得
+    pub fn position(&self) -> (i32, i32) {
+        self.position.unwrap_or((0, 0))
+    }
+
+    /// 敵の位置を設定
+    pub fn set_position(&mut self, x: i32, y: i32) {
+        self.position = Some((x, y));
+    }
+
+    /// 装備を追加
+    pub fn add_equipment(&mut self, item: String) {
+        self.equipment.push(item);
+    }
+
+    /// 装備のリストを取得
+    pub fn equipment(&self) -> &Vec<String> {
+        &self.equipment
+    }
+}
 
 #[cfg(test)]
 mod tests {
