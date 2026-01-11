@@ -23,7 +23,7 @@
 //! ### 4. 実世界での具体例
 //!
 //! #### ケース1: ホームシアターシステム（この実装）
-//! ```
+//! ```text
 //! サブシステム: Amplifier, DvdPlayer, Projector, Lights
 //! 操作手順:
 //!   1. 照明を暗くする
@@ -35,7 +35,7 @@
 //! ```
 //!
 //! #### ケース2: コンパイラ
-//! ```
+//! ```text
 //! サブシステム: Lexer, Parser, CodeGenerator, Optimizer
 //! 複雑な処理: 字句解析 → 構文解析 → コード生成 → 最適化
 //!
@@ -43,7 +43,7 @@
 //! ```
 //!
 //! #### ケース3: データベース操作
-//! ```
+//! ```text
 //! サブシステム: ConnectionPool, QueryBuilder, Cache, Logger
 //! 複雑な処理: コネクション取得 → クエリ構築 → キャッシュチェック →
 //!            実行 → ログ記録 → コネクション返却
@@ -52,7 +52,7 @@
 //! ```
 //!
 //! #### ケース4: ビデオエンコーディング
-//! ```
+//! ```text
 //! サブシステム: VideoReader, AudioMixer, Encoder, FileWriter
 //! 複雑な処理: 動画読み込み → 音声ミキシング → エンコード → ファイル書き出し
 //!
@@ -88,6 +88,12 @@ pub struct Amplifier {
     volume: u32,
 }
 
+impl Default for Amplifier {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Amplifier {
     pub fn new() -> Self {
         Amplifier {
@@ -121,6 +127,12 @@ impl Amplifier {
 pub struct DvdPlayer {
     is_on: bool,
     current_movie: Option<String>,
+}
+
+impl Default for DvdPlayer {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl DvdPlayer {
@@ -162,6 +174,12 @@ pub struct Projector {
     wide_screen: bool,
 }
 
+impl Default for Projector {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Projector {
     pub fn new() -> Self {
         Projector {
@@ -196,6 +214,12 @@ pub struct Lights {
     brightness: u32,
 }
 
+impl Default for Lights {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Lights {
     pub fn new() -> Self {
         Lights { brightness: 100 }
@@ -216,6 +240,12 @@ pub struct HomeTheaterFacade {
     dvd_player: RefCell<DvdPlayer>,
     projector: RefCell<Projector>,
     lights: RefCell<Lights>,
+}
+
+impl Default for HomeTheaterFacade {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl HomeTheaterFacade {

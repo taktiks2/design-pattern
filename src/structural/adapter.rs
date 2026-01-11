@@ -22,7 +22,7 @@
 //! ### 4. 実世界での具体例
 //!
 //! #### ケース1: サードパーティライブラリの統合
-//! ```
+//! ```text
 //! あなたのアプリ: 支払いインターフェース pay(amount)
 //! 外部決済API: Stripe, PayPal, 楽天ペイ（それぞれ異なるメソッド）
 //!
@@ -31,7 +31,7 @@
 //! ```
 //!
 //! #### ケース2: レガシーシステムの移行
-//! ```
+//! ```text
 //! 新システム: JSON API を想定
 //! 旧システム: XML しか返せない
 //!
@@ -157,6 +157,12 @@ impl MediaPlayer for MediaAdapter {
 /// オーディオプレーヤー（Client）
 /// MediaPlayerインターフェースを使用し、必要に応じてアダプターを利用
 pub struct AudioPlayer;
+
+impl Default for AudioPlayer {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl AudioPlayer {
     pub fn new() -> Self {

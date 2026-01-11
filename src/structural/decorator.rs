@@ -29,7 +29,7 @@
 //! ### 5. 実世界での具体例
 //!
 //! #### ケース1: ストリーム処理
-//! ```
+//! ```text
 //! - 基本ストリーム: FileStream
 //! - デコレーター: BufferedStream, CompressedStream, EncryptedStream
 //!
@@ -38,7 +38,7 @@
 //! ```
 //!
 //! #### ケース2: UI コンポーネント
-//! ```
+//! ```text
 //! - 基本コンポーネント: TextView
 //! - デコレーター: ScrollDecorator, BorderDecorator, ShadowDecorator
 //!
@@ -46,7 +46,7 @@
 //! ```
 //!
 //! #### ケース3: HTTPリクエスト
-//! ```
+//! ```text
 //! - 基本リクエスト: HttpRequest
 //! - デコレーター: AuthDecorator, LoggingDecorator, RetryDecorator
 //!
@@ -54,7 +54,7 @@
 //! ```
 //!
 //! #### ケース4: テキスト装飾
-//! ```
+//! ```text
 //! - 基本テキスト: PlainText
 //! - デコレーター: BoldDecorator, ItalicDecorator, UnderlineDecorator
 //!
@@ -89,6 +89,12 @@ pub trait Coffee {
 
 /// シンプルなコーヒー（基本実装）
 pub struct SimpleCoffee;
+
+impl Default for SimpleCoffee {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl SimpleCoffee {
     pub fn new() -> Self {

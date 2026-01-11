@@ -23,7 +23,7 @@
 //! ### 4. 実世界での具体例
 //!
 //! #### ケース1: テキストエディタ（この実装）
-//! ```
+//! ```text
 //! 状況: 10万文字のドキュメントがあり、各文字がフォント、サイズ、色を持つ
 //!
 //! Flyweight なし:
@@ -36,7 +36,7 @@
 //! ```
 //!
 //! #### ケース2: ゲームのパーティクルシステム
-//! ```
+//! ```text
 //! 状況: 10000個の弾丸や火花が画面上に存在する
 //!
 //! 内部状態（共有）: テクスチャ、色、エフェクト
@@ -46,7 +46,7 @@
 //! ```
 //!
 //! #### ケース3: 木の描画（森のシミュレーション）
-//! ```
+//! ```text
 //! 状況: 10万本の木をレンダリングする
 //!
 //! 内部状態（共有）: 3Dモデル、テクスチャ（木の種類ごとに数種類）
@@ -56,7 +56,7 @@
 //! ```
 //!
 //! #### ケース4: 文字列プール（String Interning）
-//! ```
+//! ```text
 //! 状況: プログラム内で同じ文字列リテラルが何度も使用される
 //!
 //! Flyweight（文字列プール）:
@@ -124,6 +124,12 @@ impl CharacterStyle {
 /// 文字スタイルファクトリー（Flyweightファクトリー）
 pub struct CharacterStyleFactory {
     styles: HashMap<String, Rc<CharacterStyle>>,
+}
+
+impl Default for CharacterStyleFactory {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl CharacterStyleFactory {
@@ -260,7 +266,7 @@ mod tests {
         // "Hello" という文字列を作成（すべて同じスタイル）
         let style = factory.get_style("Arial", 12, "black");
 
-        let characters = vec![
+        let characters = [
             Character::new('H', 0, 0, Rc::clone(&style)),
             Character::new('e', 10, 0, Rc::clone(&style)),
             Character::new('l', 20, 0, Rc::clone(&style)),

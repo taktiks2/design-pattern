@@ -22,7 +22,7 @@
 //! ### 4. 実世界での具体例
 //!
 //! #### ケース1: UIコンポーネント × プラットフォーム
-//! ```
+//! ```text
 //! 抽象: Button, TextField, Window（UIコンポーネント）
 //! 実装: WindowsAPI, MacAPI, LinuxAPI（プラットフォーム）
 //!
@@ -31,7 +31,7 @@
 //! ```
 //!
 //! #### ケース2: データベースドライバー
-//! ```
+//! ```text
 //! 抽象: Query, Transaction, Connection（データベース操作）
 //! 実装: MySQLDriver, PostgresDriver, SQLiteDriver
 //!
@@ -40,7 +40,7 @@
 //! ```
 //!
 //! #### ケース3: デバイスドライバー
-//! ```
+//! ```text
 //! 抽象: RemoteControl（リモコンの操作）
 //! 実装: TV, Radio, AirConditioner（制御対象デバイス）
 //!
@@ -76,6 +76,12 @@ pub trait DrawingApi {
 /// SVG描画API（具体的な実装1）
 pub struct SvgDrawingApi;
 
+impl Default for SvgDrawingApi {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl SvgDrawingApi {
     pub fn new() -> Self {
         SvgDrawingApi
@@ -97,6 +103,12 @@ impl DrawingApi for SvgDrawingApi {
 
 /// Canvas描画API（具体的な実装2）
 pub struct CanvasDrawingApi;
+
+impl Default for CanvasDrawingApi {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 
 impl CanvasDrawingApi {
     pub fn new() -> Self {
