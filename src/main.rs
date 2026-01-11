@@ -1,4 +1,5 @@
 use design_patterns::{
+    abstract_factory::{CivilizationFactory, JapaneseFactory, WesternFactory},
     builder::HouseBuilder,
     factory::{ArcherFactory, CharacterFactory, MageFactory, WarriorFactory},
     prototype::Enemy,
@@ -8,6 +9,7 @@ use design_patterns::{
 fn main() {
     demo_singleton();
     demo_factory();
+    demo_abstract_factory();
     demo_builder();
     demo_prototype();
 }
@@ -65,6 +67,57 @@ fn demo_factory() {
         high_level_warrior.level()
     );
     println!("  {}", high_level_warrior.attack());
+}
+
+/// Abstract Factoryパターンのデモ
+fn demo_abstract_factory() {
+    println!("\n\n=== Abstract Factoryパターンのデモ ===\n");
+
+    // 日本の文明でゲームを開始
+    println!("1. 日本の文明を選択:");
+    let japanese_factory = JapaneseFactory::new();
+
+    let warrior = japanese_factory.create_warrior();
+    let building = japanese_factory.create_building();
+
+    println!("  戦士: {}", warrior.name());
+    println!("    武器: {}", warrior.weapon());
+    println!("  建物: {}", building.name());
+    println!("    説明: {}", building.description());
+
+    // 西洋の文明でゲームを開始
+    println!("\n2. 西洋の文明を選択:");
+    let western_factory = WesternFactory::new();
+
+    let warrior = western_factory.create_warrior();
+    let building = western_factory.create_building();
+
+    println!("  戦士: {}", warrior.name());
+    println!("    武器: {}", warrior.weapon());
+    println!("  建物: {}", building.name());
+    println!("    説明: {}", building.description());
+
+    // 動的にファクトリーを選択
+    println!("\n3. 実行時に文明を選択:");
+    let factories: Vec<Box<dyn CivilizationFactory>> = vec![
+        Box::new(JapaneseFactory::new()),
+        Box::new(WesternFactory::new()),
+    ];
+
+    for (i, factory) in factories.iter().enumerate() {
+        let civilization = if i == 0 { "日本" } else { "西洋" };
+        println!("\n  {}の文明:", civilization);
+
+        let warrior = factory.create_warrior();
+        let building = factory.create_building();
+
+        println!("    戦士: {} (武器: {})", warrior.name(), warrior.weapon());
+        println!("    建物: {} ({})", building.name(), building.description());
+    }
+
+    println!("\n✓ Abstract Factoryパターンにより、関連する製品を一貫して生成できました");
+    println!("  - 各文明のファクトリーは、その文明に対応した戦士と建物を生成");
+    println!("  - 実行時にファクトリーを切り替えることで、異なる文明を選択可能");
 }
 
 /// Builderパターンのデモ
