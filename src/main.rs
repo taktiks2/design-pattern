@@ -19,17 +19,25 @@ fn demo_singleton() {
     println!("=== Singletonパターンのデモ ===\n");
 
     // 最初のアクセス（インスタンス生成）
-    println!("1回目のinstance()呼び出し:");
-    let manager1 = singleton::CardManager::instance();
-    manager1.show_cards();
+    println!("1. 初回のinstance()呼び出し:");
+    let config1 = singleton::AppConfig::instance();
+    config1.show_config();
 
-    println!("\n2回目のinstance()呼び出し:");
-    let manager2 = singleton::CardManager::instance();
+    println!("\n2. 2回目のinstance()呼び出し:");
+    let config2 = singleton::AppConfig::instance();
 
     // 同一のインスタンスであることを確認
-    println!("\n同じインスタンス? {}", std::ptr::eq(manager1, manager2));
+    println!("\n同じインスタンス? {}", std::ptr::eq(config1, config2));
 
-    println!("\nカード枚数: {}", manager1.count());
+    // 設定値へのアクセス
+    println!("\n3. 設定値へのアクセス:");
+    println!("  アプリ名: {}", config1.app_name());
+    println!("  バージョン: {}", config1.version());
+    println!("  最大接続数: {}", config1.max_connections());
+    println!("  デバッグモード: {}", if config1.is_debug_mode() { "ON" } else { "OFF" });
+    println!("  環境: {:?}", config1.environment());
+
+    println!("\n✓ Singletonパターンにより、アプリケーション全体で同じ設定を共有できました");
 }
 
 /// Factory Methodパターンのデモ
