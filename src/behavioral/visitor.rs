@@ -34,6 +34,271 @@
 //! - **開放閉鎖原則 (OCP)**: 新しい操作を追加してもデータ構造は変更不要
 //! - **単一責任原則 (SRP)**: 各Visitorは1つの操作のみを担当
 
+use std::f64::consts::PI;
+
+/// 図形のVisitorトレイト
+pub trait ShapeVisitor {
+    fn visit_circle(&mut self, circle: &Circle);
+    fn visit_rectangle(&mut self, rectangle: &Rectangle);
+    fn visit_triangle(&mut self, triangle: &Triangle);
+}
+
+/// 図形のトレイト
+pub trait Shape {
+    fn accept(&self, visitor: &mut dyn ShapeVisitor);
+}
+
+/// 円
+pub struct Circle {
+    radius: f64,
+}
+
+impl Circle {
+    pub fn new(radius: f64) -> Self {
+        Circle { radius }
+    }
+
+    pub fn radius(&self) -> f64 {
+        self.radius
+    }
+}
+
+impl Shape for Circle {
+    fn accept(&self, visitor: &mut dyn ShapeVisitor) {
+        visitor.visit_circle(self);
+    }
+}
+
+/// 長方形
+pub struct Rectangle {
+    width: f64,
+    height: f64,
+}
+
+impl Rectangle {
+    pub fn new(width: f64, height: f64) -> Self {
+        Rectangle { width, height }
+    }
+
+    pub fn width(&self) -> f64 {
+        self.width
+    }
+
+    pub fn height(&self) -> f64 {
+        self.height
+    }
+}
+
+impl Shape for Rectangle {
+    fn accept(&self, visitor: &mut dyn ShapeVisitor) {
+        visitor.visit_rectangle(self);
+    }
+}
+
+/// 三角形
+pub struct Triangle {
+    base: f64,
+    height: f64,
+}
+
+impl Triangle {
+    pub fn new(base: f64, height: f64) -> Self {
+        Triangle { base, height }
+    }
+
+    pub fn base(&self) -> f64 {
+        self.base
+    }
+
+    pub fn height(&self) -> f64 {
+        self.height
+    }
+}
+
+impl Shape for Triangle {
+    fn accept(&self, visitor: &mut dyn ShapeVisitor) {
+        visitor.visit_triangle(self);
+    }
+}
+
+/// 面積計算Visitor
+pub struct AreaCalculator {
+    total: f64,
+}
+
+impl AreaCalculator {
+    pub fn new() -> Self {
+        AreaCalculator { total: 0.0 }
+    }
+
+    pub fn total_area(&self) -> f64 {
+        self.total
+    }
+}
+
+impl Default for AreaCalculator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ShapeVisitor for AreaCalculator {
+    fn visit_circle(&mut self, circle: &Circle) {
+        let area = PI * circle.radius() * circle.radius();
+        self.total += area;
+    }
+
+    fn visit_rectangle(&mut self, rectangle: &Rectangle) {
+        let area = rectangle.width() * rectangle.height();
+        self.total += area;
+    }
+
+    fn visit_triangle(&mut self, triangle: &Triangle) {
+        let area = triangle.base() * triangle.height() / 2.0;
+        self.total += area;
+    }
+}
+
+/// 周囲の長さ計算Visitor
+pub struct PerimeterCalculator {
+    total: f64,
+}
+
+impl PerimeterCalculator {
+    pub fn new() -> Self {
+        PerimeterCalculator { total: 0.0 }
+    }
+
+    pub fn total_perimeter(&self) -> f64 {
+        self.total
+    }
+}
+
+impl Default for PerimeterCalculator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl ShapeVisitor for PerimeterCalculator {
+    fn visit_circle(&mut self, circle: &Circle) {
+        let perimeter = 2.0 * PI * circle.radius();
+        self.total += perimeter;
+    }
+
+    fn visit_rectangle(&mut self, rectangle: &Rectangle) {
+        let perimeter = 2.0 * (rectangle.width() + rectangle.height());
+        self.total += perimeter;
+    }
+
+    fn visit_triangle(&mut self, triangle: &Triangle) {
+        // 簡略化: 直角三角形と仮定
+        let hypotenuse = (triangle.base().powi(2) + triangle.height().powi(2)).sqrt();
+        let perimeter = triangle.base() + triangle.height() + hypotenuse;
+        self.total += perimeter;
+    }
+}
+
+/// ファイルシステムのVisitorトレイト
+pub trait FileSystemVisitor {
+    fn visit_file(&mut self, file: &File);
+    fn visit_directory(&mut self, directory: &Directory);
+}
+
+/// ファイルシステム要素のトレイト
+pub trait FileSystemElement {
+    fn accept(&mut self, visitor: &mut dyn FileSystemVisitor);
+}
+
+/// ファイル
+pub struct File {
+    name: String,
+    size: usize,
+}
+
+impl File {
+    pub fn new(name: String, size: usize) -> Self {
+        File { name, size }
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn size(&self) -> usize {
+        self.size
+    }
+}
+
+impl FileSystemElement for File {
+    fn accept(&mut self, visitor: &mut dyn FileSystemVisitor) {
+        visitor.visit_file(self);
+    }
+}
+
+/// ディレクトリ
+pub struct Directory {
+    name: String,
+    children: Vec<Box<dyn FileSystemElement>>,
+}
+
+impl Directory {
+    pub fn new(name: String) -> Self {
+        Directory {
+            name,
+            children: Vec::new(),
+        }
+    }
+
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    pub fn add(&mut self, element: Box<dyn FileSystemElement>) {
+        self.children.push(element);
+    }
+}
+
+impl FileSystemElement for Directory {
+    fn accept(&mut self, visitor: &mut dyn FileSystemVisitor) {
+        visitor.visit_directory(self);
+        for child in &mut self.children {
+            child.accept(visitor);
+        }
+    }
+}
+
+/// ファイルサイズ計算Visitor
+pub struct FileSizeCalculator {
+    total: usize,
+}
+
+impl FileSizeCalculator {
+    pub fn new() -> Self {
+        FileSizeCalculator { total: 0 }
+    }
+
+    pub fn total_size(&self) -> usize {
+        self.total
+    }
+}
+
+impl Default for FileSizeCalculator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FileSystemVisitor for FileSizeCalculator {
+    fn visit_file(&mut self, file: &File) {
+        self.total += file.size();
+    }
+
+    fn visit_directory(&mut self, _directory: &Directory) {
+        // ディレクトリ自体のサイズは無視
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -100,8 +365,8 @@ mod tests {
     #[test]
     fn test_file_size_visitor() {
         // ファイルサイズの計算
-        let file1 = File::new("document.txt".to_string(), 1024);
-        let file2 = File::new("image.jpg".to_string(), 2048);
+        let mut file1 = File::new("document.txt".to_string(), 1024);
+        let mut file2 = File::new("image.jpg".to_string(), 2048);
         
         let mut size_calc = FileSizeCalculator::new();
         

@@ -38,10 +38,9 @@ pub fn run_all_demos() {
     demo_iterator();
     demo_chain_of_responsibility();
     demo_mediator();
-    // 以下は未実装
-    // demo_interpreter();
-    // demo_memento();
-    // demo_visitor();
+    demo_memento();
+    demo_visitor();
+    demo_interpreter();
 }
 
 /// Chain of Responsibilityパターンのデモ
@@ -139,9 +138,73 @@ pub fn demo_command() {
 
 /// Interpreterパターンのデモ
 pub fn demo_interpreter() {
+    use interpreter::{
+        Add, AndExpression, BooleanConstant, BooleanExpression, Calculator, Expression, Multiply,
+        Number, OrExpression, Subtract,
+    };
+
     println!("=== Interpreterパターンのデモ ===\n");
-    // TODO: 実装予定
-    println!("（未実装）\n");
+
+    println!("1. 数式の評価:");
+
+    println!("\n  単純な加算: 3 + 5");
+    let expr1 = Add::new(Box::new(Number::new(3)), Box::new(Number::new(5)));
+    println!("  結果: {}", expr1.interpret());
+
+    println!("\n  乗算: 4 × 5");
+    let expr2 = Multiply::new(Box::new(Number::new(4)), Box::new(Number::new(5)));
+    println!("  結果: {}", expr2.interpret());
+
+    println!("\n  複雑な式: (3 + 5) × 2");
+    let add = Add::new(Box::new(Number::new(3)), Box::new(Number::new(5)));
+    let expr3 = Multiply::new(Box::new(add), Box::new(Number::new(2)));
+    println!("  結果: {}", expr3.interpret());
+
+    println!("\n  ネスト: 10 - (3 + 2)");
+    let inner_add = Add::new(Box::new(Number::new(3)), Box::new(Number::new(2)));
+    let expr4 = Subtract::new(Box::new(Number::new(10)), Box::new(inner_add));
+    println!("  結果: {}", expr4.interpret());
+
+    println!("\n2. 論理式の評価:");
+
+    println!("\n  AND式: true AND false");
+    let and = AndExpression::new(
+        Box::new(BooleanConstant::new(true)),
+        Box::new(BooleanConstant::new(false)),
+    );
+    println!("  結果: {}", and.evaluate());
+
+    println!("\n  OR式: true OR false");
+    let or = OrExpression::new(
+        Box::new(BooleanConstant::new(true)),
+        Box::new(BooleanConstant::new(false)),
+    );
+    println!("  結果: {}", or.evaluate());
+
+    println!("\n  複雑な式: (true AND true) OR false");
+    let inner_and = AndExpression::new(
+        Box::new(BooleanConstant::new(true)),
+        Box::new(BooleanConstant::new(true)),
+    );
+    let complex_or = OrExpression::new(Box::new(inner_and), Box::new(BooleanConstant::new(false)));
+    println!("  結果: {}", complex_or.evaluate());
+
+    println!("\n3. 計算機の使用:");
+    let calculator = Calculator::new();
+
+    let calc_expr = Multiply::new(
+        Box::new(Number::new(7)),
+        Box::new(Add::new(
+            Box::new(Number::new(3)),
+            Box::new(Number::new(2)),
+        )),
+    );
+
+    println!("\n  式: 7 × (3 + 2)");
+    let result = calculator.calculate(Box::new(calc_expr));
+    println!("  結果: {}", result);
+
+    println!("\n✓ Interpreterパターンにより、独自の言語や式を評価できました");
 }
 
 /// Iteratorパターンのデモ
@@ -238,9 +301,58 @@ pub fn demo_mediator() {
 
 /// Mementoパターンのデモ
 pub fn demo_memento() {
+    use memento::{GameState, History, TextEditor};
+
     println!("=== Mementoパターンのデモ ===\n");
-    // TODO: 実装予定
-    println!("（未実装）\n");
+
+    println!("1. テキストエディタのUndo/Redo:");
+    let mut editor = TextEditor::new();
+    let mut history = History::new();
+
+    println!("\n  初期状態を保存");
+    editor.set_text("".to_string());
+    history.save(editor.save());
+
+    println!("  「こんにちは」と入力");
+    editor.set_text("こんにちは".to_string());
+    history.save(editor.save());
+
+    println!("  「世界」を追加");
+    editor.set_text("こんにちは世界".to_string());
+    history.save(editor.save());
+
+    println!("  現在のテキスト: {}", editor.text());
+
+    println!("\n  Undo実行:");
+    if let Some(memento) = history.undo() {
+        editor.restore(memento);
+        println!("  → {}", editor.text());
+    }
+
+    println!("\n  さらにUndo実行:");
+    if let Some(memento) = history.undo() {
+        editor.restore(memento);
+        println!("  → {}", editor.text());
+    }
+
+    println!("\n2. ゲームのセーブ機能:");
+    let mut game = GameState::new();
+
+    println!("\n  レベル1でセーブ");
+    game.set_level(1);
+    game.set_score(100);
+    let checkpoint1 = game.save();
+
+    println!("  レベル3まで進む（スコア: 500）");
+    game.set_level(3);
+    game.set_score(500);
+    println!("  現在: レベル{}, スコア{}", game.level(), game.score());
+
+    println!("\n  セーブポイントをロード");
+    game.restore(checkpoint1);
+    println!("  → レベル{}, スコア{}", game.level(), game.score());
+
+    println!("\n✓ Mementoパターンにより、状態の保存と復元を実現できました");
 }
 
 /// Observerパターンのデモ
@@ -378,7 +490,49 @@ pub fn demo_template_method() {
 
 /// Visitorパターンのデモ
 pub fn demo_visitor() {
+    use visitor::{
+        AreaCalculator, Circle, Directory, File, FileSizeCalculator, FileSystemElement,
+        PerimeterCalculator, Rectangle, Shape, Triangle,
+    };
+
     println!("=== Visitorパターンのデモ ===\n");
-    // TODO: 実装予定
-    println!("（未実装）\n");
+
+    println!("1. 図形の面積計算:");
+    let shapes: Vec<Box<dyn Shape>> = vec![
+        Box::new(Circle::new(5.0)),
+        Box::new(Rectangle::new(4.0, 6.0)),
+        Box::new(Triangle::new(3.0, 4.0)),
+    ];
+
+    let mut area_calc = AreaCalculator::new();
+
+    println!("\n  各図形の面積を計算:");
+    for shape in &shapes {
+        shape.accept(&mut area_calc);
+    }
+
+    println!("  合計面積: {:.2}", area_calc.total_area());
+
+    println!("\n2. 図形の周囲の長さ計算:");
+    let mut perimeter_calc = PerimeterCalculator::new();
+
+    for shape in &shapes {
+        shape.accept(&mut perimeter_calc);
+    }
+
+    println!("  合計周囲長: {:.2}", perimeter_calc.total_perimeter());
+
+    println!("\n3. ファイルシステムのサイズ計算:");
+    let mut project_dir = Directory::new("project".to_string());
+
+    project_dir.add(Box::new(File::new("main.rs".to_string(), 1024)));
+    project_dir.add(Box::new(File::new("lib.rs".to_string(), 512)));
+    project_dir.add(Box::new(File::new("README.md".to_string(), 256)));
+
+    let mut size_calc = FileSizeCalculator::new();
+    project_dir.accept(&mut size_calc);
+
+    println!("\n  プロジェクトの合計サイズ: {} bytes", size_calc.total_size());
+
+    println!("\n✓ Visitorパターンにより、データ構造と処理を分離できました");
 }

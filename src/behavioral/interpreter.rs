@@ -43,6 +43,159 @@
 //! - **開放閉鎖原則 (OCP)**: 新しい式を追加しても既存コードは変更不要
 //! - **単一責任原則 (SRP)**: 各式クラスは1つの演算のみを担当
 
+/// 算術式のトレイト
+pub trait Expression {
+    fn interpret(&self) -> i32;
+}
+
+/// 数値
+pub struct Number {
+    value: i32,
+}
+
+impl Number {
+    pub fn new(value: i32) -> Self {
+        Number { value }
+    }
+}
+
+impl Expression for Number {
+    fn interpret(&self) -> i32 {
+        self.value
+    }
+}
+
+/// 加算
+pub struct Add {
+    left: Box<dyn Expression>,
+    right: Box<dyn Expression>,
+}
+
+impl Add {
+    pub fn new(left: Box<dyn Expression>, right: Box<dyn Expression>) -> Self {
+        Add { left, right }
+    }
+}
+
+impl Expression for Add {
+    fn interpret(&self) -> i32 {
+        self.left.interpret() + self.right.interpret()
+    }
+}
+
+/// 減算
+pub struct Subtract {
+    left: Box<dyn Expression>,
+    right: Box<dyn Expression>,
+}
+
+impl Subtract {
+    pub fn new(left: Box<dyn Expression>, right: Box<dyn Expression>) -> Self {
+        Subtract { left, right }
+    }
+}
+
+impl Expression for Subtract {
+    fn interpret(&self) -> i32 {
+        self.left.interpret() - self.right.interpret()
+    }
+}
+
+/// 乗算
+pub struct Multiply {
+    left: Box<dyn Expression>,
+    right: Box<dyn Expression>,
+}
+
+impl Multiply {
+    pub fn new(left: Box<dyn Expression>, right: Box<dyn Expression>) -> Self {
+        Multiply { left, right }
+    }
+}
+
+impl Expression for Multiply {
+    fn interpret(&self) -> i32 {
+        self.left.interpret() * self.right.interpret()
+    }
+}
+
+/// 論理式のトレイト
+pub trait BooleanExpression {
+    fn evaluate(&self) -> bool;
+}
+
+/// 真偽値定数
+pub struct BooleanConstant {
+    value: bool,
+}
+
+impl BooleanConstant {
+    pub fn new(value: bool) -> Self {
+        BooleanConstant { value }
+    }
+}
+
+impl BooleanExpression for BooleanConstant {
+    fn evaluate(&self) -> bool {
+        self.value
+    }
+}
+
+/// AND演算
+pub struct AndExpression {
+    left: Box<dyn BooleanExpression>,
+    right: Box<dyn BooleanExpression>,
+}
+
+impl AndExpression {
+    pub fn new(left: Box<dyn BooleanExpression>, right: Box<dyn BooleanExpression>) -> Self {
+        AndExpression { left, right }
+    }
+}
+
+impl BooleanExpression for AndExpression {
+    fn evaluate(&self) -> bool {
+        self.left.evaluate() && self.right.evaluate()
+    }
+}
+
+/// OR演算
+pub struct OrExpression {
+    left: Box<dyn BooleanExpression>,
+    right: Box<dyn BooleanExpression>,
+}
+
+impl OrExpression {
+    pub fn new(left: Box<dyn BooleanExpression>, right: Box<dyn BooleanExpression>) -> Self {
+        OrExpression { left, right }
+    }
+}
+
+impl BooleanExpression for OrExpression {
+    fn evaluate(&self) -> bool {
+        self.left.evaluate() || self.right.evaluate()
+    }
+}
+
+/// 計算機
+pub struct Calculator;
+
+impl Calculator {
+    pub fn new() -> Self {
+        Calculator
+    }
+
+    pub fn calculate(&self, expression: Box<dyn Expression>) -> i32 {
+        expression.interpret()
+    }
+}
+
+impl Default for Calculator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
