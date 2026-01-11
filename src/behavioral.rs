@@ -46,64 +46,68 @@ pub fn run_all_demos() {
 /// Chain of Responsibilityパターンのデモ
 pub fn demo_chain_of_responsibility() {
     use chain_of_responsibility::{
-        ErrorLogger, InfoLogger, Level1Support, Level2Support, LogLevel, Logger,
-        ManagerSupport, Request, SupportHandler, WarningLogger,
+        ErrorLogger, InfoLogger, Level1Support, Level2Support, LogLevel, Logger, ManagerSupport,
+        Request, SupportHandler, WarningLogger,
     };
 
     println!("=== Chain of Responsibilityパターンのデモ ===\n");
 
     println!("1. サポートチェーン:");
-    
+
     // チェーンを構築
     let mut level1 = Level1Support::new();
     let mut level2 = Level2Support::new();
     let manager = ManagerSupport::new();
-    
+
     level2.set_next(Box::new(manager));
     level1.set_next(Box::new(level2));
-    
+
     println!("\n  簡単な問題（優先度1）:");
     let request1 = Request::new("パスワードリセット".to_string(), 1);
     let result1 = level1.handle(request1);
     println!("  → {}", result1);
-    
+
     println!("\n  中程度の問題（優先度2）:");
     let request2 = Request::new("アカウント復旧".to_string(), 2);
     let result2 = level1.handle(request2);
     println!("  → {}", result2);
-    
+
     println!("\n  複雑な問題（優先度3）:");
     let request3 = Request::new("システム障害".to_string(), 3);
     let result3 = level1.handle(request3);
     println!("  → {}", result3);
 
     println!("\n2. ログチェーン:");
-    
+
     let mut info = InfoLogger::new();
     let mut warning = WarningLogger::new();
     let error = ErrorLogger::new();
-    
+
     warning.set_next(Box::new(error));
     info.set_next(Box::new(warning));
-    
+
     println!("\n  INFOレベル:");
     let log1 = info.log("通常のメッセージ".to_string(), LogLevel::Info);
     println!("  → {}", log1);
-    
+
     println!("\n  WARNINGレベル:");
     let log2 = info.log("警告メッセージ".to_string(), LogLevel::Warning);
     println!("  → {}", log2);
-    
+
     println!("\n  ERRORレベル:");
     let log3 = info.log("エラーメッセージ".to_string(), LogLevel::Error);
     println!("  → {}", log3);
 
-    println!("\n✓ Chain of Responsibilityパターンにより、リクエストを適切なハンドラーに委譲できました");
+    println!(
+        "\n✓ Chain of Responsibilityパターンにより、リクエストを適切なハンドラーに委譲できました"
+    );
 }
 
 /// Commandパターンのデモ
 pub fn demo_command() {
-    use command::{Fan, FanHighCommand, FanOffCommand, Light, RemoteControl, TurnOffCommand, TurnOnCommand};
+    use command::{
+        Fan, FanHighCommand, FanOffCommand, Light, RemoteControl, TurnOffCommand, TurnOnCommand,
+    };
 
     println!("=== Commandパターンのデモ ===\n");
 
@@ -194,10 +198,7 @@ pub fn demo_interpreter() {
 
     let calc_expr = Multiply::new(
         Box::new(Number::new(7)),
-        Box::new(Add::new(
-            Box::new(Number::new(3)),
-            Box::new(Number::new(2)),
-        )),
+        Box::new(Add::new(Box::new(Number::new(3)), Box::new(Number::new(2)))),
     );
 
     println!("\n  式: 7 × (3 + 2)");
@@ -219,18 +220,19 @@ pub fn demo_iterator() {
     shelf.add_book(Book::new("デザインパターン".to_string()));
     shelf.add_book(Book::new("Clean Code".to_string()));
     shelf.add_book(Book::new("リファクタリング".to_string()));
-    
+
     println!("\n  本棚の全ての本:");
     for (i, book) in shelf.iter().enumerate() {
         println!("    {}. {}", i + 1, book.title());
     }
-    
+
     println!("\n  Rustに関する本のみ:");
-    let rust_books: Vec<&str> = shelf.iter()
+    let rust_books: Vec<&str> = shelf
+        .iter()
         .filter(|book| book.title().contains("Rust"))
         .map(|book| book.title())
         .collect();
-    
+
     for book_title in rust_books {
         println!("    - {}", book_title);
     }
@@ -240,13 +242,15 @@ pub fn demo_iterator() {
     playlist.add_song(Song::new("Song A".to_string(), "Artist 1".to_string()));
     playlist.add_song(Song::new("Song B".to_string(), "Artist 2".to_string()));
     playlist.add_song(Song::new("Song C".to_string(), "Artist 3".to_string()));
-    
+
     println!("\n  プレイリスト「{}」:", playlist.name());
     for song in playlist.iter() {
         println!("    ♪ {} - {}", song.title(), song.artist());
     }
 
-    println!("\n✓ Iteratorパターンにより、コレクションの内部構造を隠蔽しながら要素にアクセスできました");
+    println!(
+        "\n✓ Iteratorパターンにより、コレクションの内部構造を隠蔽しながら要素にアクセスできました"
+    );
 }
 
 /// Mediatorパターンのデモ
@@ -259,39 +263,54 @@ pub fn demo_mediator() {
 
     println!("1. チャットルーム:");
     let chatroom = Rc::new(RefCell::new(ChatRoom::new("開発チーム".to_string())));
-    
+
     let alice = User::new("Alice".to_string(), chatroom.clone());
     let bob = User::new("Bob".to_string(), chatroom.clone());
     let charlie = User::new("Charlie".to_string(), chatroom.clone());
-    
+
     chatroom.borrow_mut().register_user(alice.clone());
     chatroom.borrow_mut().register_user(bob.clone());
     chatroom.borrow_mut().register_user(charlie.clone());
-    
-    println!("\n  チャットルーム「{}」に{}人が参加", 
-             chatroom.borrow().name(), 
-             chatroom.borrow().user_count());
-    
+
+    println!(
+        "\n  チャットルーム「{}」に{}人が参加",
+        chatroom.borrow().name(),
+        chatroom.borrow().user_count()
+    );
+
     println!("\n  メッセージ送信:");
     alice.borrow().send("プロジェクトを開始します".to_string());
-    chatroom.borrow().broadcast("Alice".to_string(), "プロジェクトを開始します".to_string());
-    
+    chatroom
+        .borrow()
+        .broadcast("Alice".to_string(), "プロジェクトを開始します".to_string());
+
     bob.borrow().send("了解しました".to_string());
-    chatroom.borrow().broadcast("Bob".to_string(), "了解しました".to_string());
+    chatroom
+        .borrow()
+        .broadcast("Bob".to_string(), "了解しました".to_string());
 
     println!("\n2. 航空管制システム:");
     let control_tower = Rc::new(RefCell::new(ControlTower::new()));
-    
+
     let flight1 = Aircraft::new("JAL123".to_string(), control_tower.clone());
     let flight2 = Aircraft::new("ANA456".to_string(), control_tower.clone());
     let flight3 = Aircraft::new("SKY789".to_string(), control_tower.clone());
-    
-    control_tower.borrow_mut().register_aircraft(flight1.clone());
-    control_tower.borrow_mut().register_aircraft(flight2.clone());
-    control_tower.borrow_mut().register_aircraft(flight3.clone());
-    
-    println!("\n  管制塔に{}機が登録されました", control_tower.borrow().aircraft_count());
-    
+
+    control_tower
+        .borrow_mut()
+        .register_aircraft(flight1.clone());
+    control_tower
+        .borrow_mut()
+        .register_aircraft(flight2.clone());
+    control_tower
+        .borrow_mut()
+        .register_aircraft(flight3.clone());
+
+    println!(
+        "\n  管制塔に{}機が登録されました",
+        control_tower.borrow().aircraft_count()
+    );
+
     println!("\n  着陸リクエスト:");
     flight1.borrow().request_landing();
     control_tower.borrow().request_landing("JAL123".to_string());
@@ -407,13 +426,13 @@ pub fn demo_state() {
     let mut light = TrafficLight::new();
 
     println!("\n  現在: {}", light.current_state());
-    
+
     light.change();
     println!("  次: {}", light.current_state());
-    
+
     light.change();
     println!("  次: {}", light.current_state());
-    
+
     light.change();
     println!("  次: {}", light.current_state());
 
@@ -428,13 +447,13 @@ pub fn demo_strategy() {
 
     // 異なる戦略を持つ敵を作成
     println!("1. 異なる戦略を持つ敵キャラクターを生成:");
-    
+
     let aggressive_enemy = Enemy::new("オーク", Box::new(AggressiveAttack));
     println!("\n  {}", aggressive_enemy.perform_attack());
-    
+
     let defensive_enemy = Enemy::new("トータス", Box::new(DefensiveAttack));
     println!("  {}", defensive_enemy.perform_attack());
-    
+
     let balanced_enemy = Enemy::new("ナイト", Box::new(BalancedAttack));
     println!("  {}", balanced_enemy.perform_attack());
 
@@ -443,7 +462,7 @@ pub fn demo_strategy() {
     let mut dragon = Enemy::new("ドラゴン", Box::new(AggressiveAttack));
     println!("\n  最初の戦略:");
     println!("  {}", dragon.perform_attack());
-    
+
     println!("\n  体力が減ったので防御的に変更:");
     dragon.set_strategy(Box::new(DefensiveAttack));
     println!("  {}", dragon.perform_attack());
@@ -458,14 +477,14 @@ pub fn demo_template_method() {
     println!("=== Template Methodパターンのデモ ===\n");
 
     println!("1. 飲料の準備プロセス:");
-    
+
     println!("\n  【お茶の準備】");
     let tea = Tea;
     let tea_process = tea.prepare_beverage();
     for line in tea_process.lines() {
         println!("  {}", line);
     }
-    
+
     println!("\n  【コーヒーの準備】");
     let coffee = Coffee;
     let coffee_process = coffee.prepare_beverage();
@@ -474,12 +493,12 @@ pub fn demo_template_method() {
     }
 
     println!("\n2. ドキュメント生成:");
-    
+
     println!("\n  【HTMLドキュメント】");
     let html_doc = HtmlDocument::new("ウェブページ".to_string());
     let html_output = html_doc.generate();
     println!("{}", html_output);
-    
+
     println!("\n  【Markdownドキュメント】");
     let md_doc = MarkdownDocument::new("技術文書".to_string());
     let md_output = md_doc.generate();
@@ -532,7 +551,10 @@ pub fn demo_visitor() {
     let mut size_calc = FileSizeCalculator::new();
     project_dir.accept(&mut size_calc);
 
-    println!("\n  プロジェクトの合計サイズ: {} bytes", size_calc.total_size());
+    println!(
+        "\n  プロジェクトの合計サイズ: {} bytes",
+        size_calc.total_size()
+    );
 
     println!("\n✓ Visitorパターンにより、データ構造と処理を分離できました");
 }

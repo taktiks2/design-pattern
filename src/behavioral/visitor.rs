@@ -311,13 +311,13 @@ mod tests {
             Box::new(Rectangle::new(4.0, 6.0)),
             Box::new(Triangle::new(3.0, 4.0)),
         ];
-        
+
         let mut calculator = AreaCalculator::new();
-        
+
         for shape in &shapes {
             shape.accept(&mut calculator);
         }
-        
+
         let total_area = calculator.total_area();
         assert!(total_area > 0.0);
     }
@@ -327,12 +327,12 @@ mod tests {
         // 図形の周囲の長さを計算
         let circle = Circle::new(5.0);
         let rectangle = Rectangle::new(4.0, 6.0);
-        
+
         let mut perimeter_calc = PerimeterCalculator::new();
-        
+
         circle.accept(&mut perimeter_calc);
         rectangle.accept(&mut perimeter_calc);
-        
+
         let total_perimeter = perimeter_calc.total_perimeter();
         assert!(total_perimeter > 0.0);
     }
@@ -342,9 +342,9 @@ mod tests {
         // 円の面積計算
         let circle = Circle::new(10.0);
         let mut calculator = AreaCalculator::new();
-        
+
         circle.accept(&mut calculator);
-        
+
         let area = calculator.total_area();
         // π * 10^2 ≈ 314.159
         assert!((area - 314.159).abs() < 1.0);
@@ -355,9 +355,9 @@ mod tests {
         // 長方形の面積計算
         let rectangle = Rectangle::new(5.0, 10.0);
         let mut calculator = AreaCalculator::new();
-        
+
         rectangle.accept(&mut calculator);
-        
+
         let area = calculator.total_area();
         assert_eq!(area, 50.0);
     }
@@ -367,12 +367,12 @@ mod tests {
         // ファイルサイズの計算
         let mut file1 = File::new("document.txt".to_string(), 1024);
         let mut file2 = File::new("image.jpg".to_string(), 2048);
-        
+
         let mut size_calc = FileSizeCalculator::new();
-        
+
         file1.accept(&mut size_calc);
         file2.accept(&mut size_calc);
-        
+
         assert_eq!(size_calc.total_size(), 3072);
     }
 
@@ -382,10 +382,10 @@ mod tests {
         let mut dir = Directory::new("project".to_string());
         dir.add(Box::new(File::new("main.rs".to_string(), 512)));
         dir.add(Box::new(File::new("lib.rs".to_string(), 256)));
-        
+
         let mut size_calc = FileSizeCalculator::new();
         dir.accept(&mut size_calc);
-        
+
         assert_eq!(size_calc.total_size(), 768);
     }
 
@@ -396,19 +396,19 @@ mod tests {
             Box::new(Circle::new(3.0)),
             Box::new(Rectangle::new(2.0, 3.0)),
         ];
-        
+
         // 面積計算
         let mut area_calc = AreaCalculator::new();
         for shape in &shapes {
             shape.accept(&mut area_calc);
         }
-        
+
         // 周囲の長さ計算
         let mut perimeter_calc = PerimeterCalculator::new();
         for shape in &shapes {
             shape.accept(&mut perimeter_calc);
         }
-        
+
         assert!(area_calc.total_area() > 0.0);
         assert!(perimeter_calc.total_perimeter() > 0.0);
     }

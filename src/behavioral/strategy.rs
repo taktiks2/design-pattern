@@ -100,7 +100,7 @@ mod tests {
         // 積極的な攻撃戦略のテスト
         let strategy = AggressiveAttack;
         let result = strategy.execute();
-        
+
         assert!(result.contains("積極的"));
     }
 
@@ -109,7 +109,7 @@ mod tests {
         // 防御的な攻撃戦略のテスト
         let strategy = DefensiveAttack;
         let result = strategy.execute();
-        
+
         assert!(result.contains("防御"));
     }
 
@@ -118,7 +118,7 @@ mod tests {
         // バランス型攻撃戦略のテスト
         let strategy = BalancedAttack;
         let result = strategy.execute();
-        
+
         assert!(result.contains("バランス"));
     }
 
@@ -127,7 +127,7 @@ mod tests {
         // 敵キャラクターが積極的戦略を使用
         let strategy = Box::new(AggressiveAttack);
         let enemy = Enemy::new("オーク", strategy);
-        
+
         assert_eq!(enemy.name(), "オーク");
         let action = enemy.perform_attack();
         assert!(action.contains("積極的"));
@@ -138,7 +138,7 @@ mod tests {
         // 敵キャラクターが防御的戦略を使用
         let strategy = Box::new(DefensiveAttack);
         let enemy = Enemy::new("ゴブリン", strategy);
-        
+
         assert_eq!(enemy.name(), "ゴブリン");
         let action = enemy.perform_attack();
         assert!(action.contains("防御"));
@@ -148,11 +148,11 @@ mod tests {
     fn test_strategy_switching() {
         // 戦略の切り替えテスト
         let mut enemy = Enemy::new("ドラゴン", Box::new(AggressiveAttack));
-        
+
         // 最初は積極的
         let first_action = enemy.perform_attack();
         assert!(first_action.contains("積極的"));
-        
+
         // 戦略を防御的に変更
         enemy.set_strategy(Box::new(DefensiveAttack));
         let second_action = enemy.perform_attack();
@@ -167,12 +167,10 @@ mod tests {
             Enemy::new("オーガ", Box::new(AggressiveAttack)),
             Enemy::new("トータス", Box::new(DefensiveAttack)),
         ];
-        
+
         // 各敵が異なる攻撃パターンを持つことを確認
-        let actions: Vec<String> = enemies.iter()
-            .map(|e| e.perform_attack())
-            .collect();
-        
+        let actions: Vec<String> = enemies.iter().map(|e| e.perform_attack()).collect();
+
         assert!(actions[0].contains("バランス"));
         assert!(actions[1].contains("積極的"));
         assert!(actions[2].contains("防御"));

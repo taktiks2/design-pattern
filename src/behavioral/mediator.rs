@@ -99,7 +99,10 @@ pub struct Aircraft {
 }
 
 impl Aircraft {
-    pub fn new(flight_number: String, _control_tower: Rc<RefCell<ControlTower>>) -> Rc<RefCell<Self>> {
+    pub fn new(
+        flight_number: String,
+        _control_tower: Rc<RefCell<ControlTower>>,
+    ) -> Rc<RefCell<Self>> {
         Rc::new(RefCell::new(Aircraft { flight_number }))
     }
 
@@ -139,7 +142,7 @@ impl ControlTower {
 
     pub fn request_landing(&self, flight_number: String) {
         println!("管制塔: {} の着陸を許可", flight_number);
-        
+
         // 他の飛行機に待機を通知（簡略化）
         for aircraft_flight in &self.aircraft_list {
             if aircraft_flight != &flight_number {
@@ -163,19 +166,21 @@ mod tests {
     fn test_chatroom_send_message() {
         // チャットルームでメッセージ送信
         let chatroom = Rc::new(RefCell::new(ChatRoom::new("技術談話室".to_string())));
-        
+
         let alice = User::new("Alice".to_string(), chatroom.clone());
         let bob = User::new("Bob".to_string(), chatroom.clone());
-        
+
         chatroom.borrow_mut().register_user(alice.clone());
         chatroom.borrow_mut().register_user(bob.clone());
-        
+
         // Aliceがメッセージを送信
         alice.borrow().send("こんにちは！".to_string());
-        
+
         // チャットルームを介してブロードキャスト
-        chatroom.borrow().broadcast("Alice".to_string(), "こんにちは！".to_string());
-        
+        chatroom
+            .borrow()
+            .broadcast("Alice".to_string(), "こんにちは！".to_string());
+
         // メッセージ履歴を確認（実装による）
         assert_eq!(chatroom.borrow().user_count(), 2);
     }
@@ -184,21 +189,23 @@ mod tests {
     fn test_multiple_users_communication() {
         // 複数ユーザーの通信
         let chatroom = Rc::new(RefCell::new(ChatRoom::new("開発チーム".to_string())));
-        
+
         let alice = User::new("Alice".to_string(), chatroom.clone());
         let bob = User::new("Bob".to_string(), chatroom.clone());
         let charlie = User::new("Charlie".to_string(), chatroom.clone());
-        
+
         chatroom.borrow_mut().register_user(alice.clone());
         chatroom.borrow_mut().register_user(bob.clone());
         chatroom.borrow_mut().register_user(charlie.clone());
-        
+
         assert_eq!(chatroom.borrow().user_count(), 3);
-        
+
         // 各ユーザーがメッセージを送信
         alice.borrow().send("プロジェクト開始".to_string());
-        chatroom.borrow().broadcast("Alice".to_string(), "プロジェクト開始".to_string());
-        
+        chatroom
+            .borrow()
+            .broadcast("Alice".to_string(), "プロジェクト開始".to_string());
+
         bob.borrow().send("了解しました".to_string());
         charlie.borrow().send("準備完了".to_string());
     }
@@ -207,19 +214,23 @@ mod tests {
     fn test_air_traffic_control() {
         // 航空管制システム
         let control_tower = Rc::new(RefCell::new(ControlTower::new()));
-        
+
         let flight1 = Aircraft::new("JAL123".to_string(), control_tower.clone());
         let flight2 = Aircraft::new("ANA456".to_string(), control_tower.clone());
-        
-        control_tower.borrow_mut().register_aircraft(flight1.clone());
-        control_tower.borrow_mut().register_aircraft(flight2.clone());
-        
+
+        control_tower
+            .borrow_mut()
+            .register_aircraft(flight1.clone());
+        control_tower
+            .borrow_mut()
+            .register_aircraft(flight2.clone());
+
         // 飛行機が管制塔に着陸許可を要求
         flight1.borrow().request_landing();
-        
+
         // 管制塔が許可を出す
         control_tower.borrow().request_landing("JAL123".to_string());
-        
+
         assert_eq!(control_tower.borrow().aircraft_count(), 2);
     }
 
@@ -227,7 +238,7 @@ mod tests {
     fn test_chatroom_name() {
         // チャットルームの名前
         let chatroom = Rc::new(RefCell::new(ChatRoom::new("Rust勉強会".to_string())));
-        
+
         assert_eq!(chatroom.borrow().name(), "Rust勉強会");
     }
 
@@ -235,19 +246,21 @@ mod tests {
     fn test_user_interaction_through_mediator() {
         // Mediatorを介したユーザーの相互作用
         let chatroom = Rc::new(RefCell::new(ChatRoom::new("チーム".to_string())));
-        
+
         let alice = User::new("Alice".to_string(), chatroom.clone());
         let bob = User::new("Bob".to_string(), chatroom.clone());
-        
+
         chatroom.borrow_mut().register_user(alice.clone());
         chatroom.borrow_mut().register_user(bob.clone());
-        
+
         // ユーザーは互いを直接知らない（Mediatorを通してのみ通信）
         alice.borrow().send("質問があります".to_string());
-        chatroom.borrow().broadcast("Alice".to_string(), "質問があります".to_string());
-        
+        chatroom
+            .borrow()
+            .broadcast("Alice".to_string(), "質問があります".to_string());
+
         bob.borrow().send("どうぞ".to_string());
-        
+
         // Mediatorが仲介することで疎結合を実現
     }
 
@@ -255,7 +268,7 @@ mod tests {
     fn test_empty_chatroom() {
         // 空のチャットルーム
         let chatroom = Rc::new(RefCell::new(ChatRoom::new("空室".to_string())));
-        
+
         assert_eq!(chatroom.borrow().user_count(), 0);
     }
 }

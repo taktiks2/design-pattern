@@ -228,9 +228,9 @@ mod tests {
     fn test_document_draft_state() {
         // ドキュメントが下書き状態
         let mut document = Document::new();
-        
+
         assert_eq!(document.get_state_name(), "Draft");
-        
+
         // 下書き状態では公開できない
         document.publish();
         assert_eq!(document.get_state_name(), "Draft");
@@ -240,7 +240,7 @@ mod tests {
     fn test_document_moderation_state() {
         // ドキュメントを審査中状態に遷移
         let mut document = Document::new();
-        
+
         document.moderate();
         assert_eq!(document.get_state_name(), "Moderation");
     }
@@ -249,9 +249,9 @@ mod tests {
     fn test_document_published_state() {
         // ドキュメントを公開状態に遷移
         let mut document = Document::new();
-        
-        document.moderate();              // Draft -> Moderation
-        document.publish();               // Moderation -> Published
+
+        document.moderate(); // Draft -> Moderation
+        document.publish(); // Moderation -> Published
         assert_eq!(document.get_state_name(), "Published");
     }
 
@@ -259,7 +259,7 @@ mod tests {
     fn test_invalid_state_transition() {
         // 不正な状態遷移を防ぐ
         let mut document = Document::new();
-        
+
         // 下書きから直接公開はできない
         document.publish();
         assert_eq!(document.get_state_name(), "Draft"); // まだ下書き
@@ -269,12 +269,12 @@ mod tests {
     fn test_state_workflow() {
         // 完全なワークフロー: Draft -> Moderation -> Published
         let mut document = Document::new();
-        
+
         assert_eq!(document.get_state_name(), "Draft");
-        
+
         document.moderate();
         assert_eq!(document.get_state_name(), "Moderation");
-        
+
         document.publish();
         assert_eq!(document.get_state_name(), "Published");
     }
@@ -283,10 +283,10 @@ mod tests {
     fn test_published_document_cannot_be_moderated() {
         // 公開済みドキュメントは審査に戻せない
         let mut document = Document::new();
-        
+
         document.moderate();
         document.publish();
-        
+
         // 公開後に審査しようとしても状態は変わらない
         document.moderate();
         assert_eq!(document.get_state_name(), "Published");
@@ -296,15 +296,15 @@ mod tests {
     fn test_traffic_light_states() {
         // 信号機の状態遷移
         let mut light = TrafficLight::new();
-        
+
         assert_eq!(light.current_state(), "Red");
-        
+
         light.change();
         assert_eq!(light.current_state(), "Green");
-        
+
         light.change();
         assert_eq!(light.current_state(), "Yellow");
-        
+
         light.change();
         assert_eq!(light.current_state(), "Red");
     }
@@ -313,16 +313,16 @@ mod tests {
     fn test_state_behavior_changes() {
         // 状態によって振る舞いが変わることを確認
         let mut document = Document::new();
-        
+
         // 下書き状態での振る舞い
         let draft_behavior = document.render();
         assert!(draft_behavior.contains("下書き") || draft_behavior.contains("Draft"));
-        
+
         // 審査中状態での振る舞い
         document.moderate();
         let moderation_behavior = document.render();
         assert!(moderation_behavior.contains("審査") || moderation_behavior.contains("Moderation"));
-        
+
         // 公開状態での振る舞い
         document.publish();
         let published_behavior = document.render();

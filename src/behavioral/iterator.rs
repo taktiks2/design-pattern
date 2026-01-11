@@ -168,11 +168,9 @@ mod tests {
         shelf.add_book(Book::new("Rustプログラミング入門".to_string()));
         shelf.add_book(Book::new("デザインパターン".to_string()));
         shelf.add_book(Book::new("Clean Code".to_string()));
-        
-        let titles: Vec<String> = shelf.iter()
-            .map(|book| book.title().to_string())
-            .collect();
-        
+
+        let titles: Vec<String> = shelf.iter().map(|book| book.title().to_string()).collect();
+
         assert_eq!(titles.len(), 3);
         assert_eq!(titles[0], "Rustプログラミング入門");
         assert_eq!(titles[1], "デザインパターン");
@@ -184,7 +182,7 @@ mod tests {
         // 空の本棚
         let shelf = BookShelf::new();
         let count = shelf.iter().count();
-        
+
         assert_eq!(count, 0);
     }
 
@@ -195,12 +193,13 @@ mod tests {
         shelf.add_book(Book::new("Rust入門".to_string()));
         shelf.add_book(Book::new("Java入門".to_string()));
         shelf.add_book(Book::new("Rust実践".to_string()));
-        
-        let rust_books: Vec<String> = shelf.iter()
+
+        let rust_books: Vec<String> = shelf
+            .iter()
             .filter(|book| book.title().contains("Rust"))
             .map(|book| book.title().to_string())
             .collect();
-        
+
         assert_eq!(rust_books.len(), 2);
         assert!(rust_books[0].contains("Rust"));
         assert!(rust_books[1].contains("Rust"));
@@ -213,13 +212,14 @@ mod tests {
         playlist.add_song(Song::new("Song A".to_string(), "Artist 1".to_string()));
         playlist.add_song(Song::new("Song B".to_string(), "Artist 2".to_string()));
         playlist.add_song(Song::new("Song C".to_string(), "Artist 3".to_string()));
-        
+
         assert_eq!(playlist.name(), "お気に入り");
-        
-        let songs: Vec<String> = playlist.iter()
+
+        let songs: Vec<String> = playlist
+            .iter()
             .map(|song| song.title().to_string())
             .collect();
-        
+
         assert_eq!(songs.len(), 3);
         assert_eq!(songs[0], "Song A");
     }
@@ -230,12 +230,12 @@ mod tests {
         let mut shelf = BookShelf::new();
         shelf.add_book(Book::new("Book 1".to_string()));
         shelf.add_book(Book::new("Book 2".to_string()));
-        
+
         let mut count = 0;
         for _book in shelf.iter() {
             count += 1;
         }
-        
+
         assert_eq!(count, 2);
     }
 
@@ -246,12 +246,13 @@ mod tests {
         shelf.add_book(Book::new("A".to_string()));
         shelf.add_book(Book::new("B".to_string()));
         shelf.add_book(Book::new("C".to_string()));
-        
-        let first_two: Vec<String> = shelf.iter()
+
+        let first_two: Vec<String> = shelf
+            .iter()
             .take(2)
             .map(|book| book.title().to_string())
             .collect();
-        
+
         assert_eq!(first_two.len(), 2);
         assert_eq!(first_two[0], "A");
         assert_eq!(first_two[1], "B");

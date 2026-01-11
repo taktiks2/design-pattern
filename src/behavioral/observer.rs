@@ -133,7 +133,7 @@ mod tests {
         // メール購読者が通知を受け取る
         let subscriber = EmailSubscriber::new("user@example.com");
         subscriber.update("新しい記事が公開されました");
-        
+
         assert_eq!(subscriber.email(), "user@example.com");
     }
 
@@ -142,7 +142,7 @@ mod tests {
         // SMS購読者が通知を受け取る
         let subscriber = SmsSubscriber::new("090-1234-5678");
         subscriber.update("速報: 重要なニュース");
-        
+
         assert_eq!(subscriber.phone(), "090-1234-5678");
     }
 
@@ -150,16 +150,16 @@ mod tests {
     fn test_news_agency_notifies_all_subscribers() {
         // ニュース配信元が全購読者に通知
         let mut agency = NewsAgency::new();
-        
+
         let email_sub = Box::new(EmailSubscriber::new("user1@example.com"));
         let sms_sub = Box::new(SmsSubscriber::new("090-1111-2222"));
-        
+
         agency.attach(email_sub);
         agency.attach(sms_sub);
-        
+
         // 記事を公開すると全購読者に通知される
         agency.publish_news("Rustの新バージョンがリリース");
-        
+
         assert_eq!(agency.subscriber_count(), 2);
     }
 
@@ -167,12 +167,12 @@ mod tests {
     fn test_detach_subscriber() {
         // 購読者を削除
         let mut agency = NewsAgency::new();
-        
+
         agency.attach(Box::new(EmailSubscriber::new("user@example.com")));
         agency.attach(Box::new(SmsSubscriber::new("090-1234-5678")));
-        
+
         assert_eq!(agency.subscriber_count(), 2);
-        
+
         // 1人削除
         agency.detach(0);
         assert_eq!(agency.subscriber_count(), 1);
@@ -182,14 +182,14 @@ mod tests {
     fn test_multiple_notifications() {
         // 複数回の通知
         let mut agency = NewsAgency::new();
-        
+
         agency.attach(Box::new(EmailSubscriber::new("user@example.com")));
-        
+
         // 複数のニュースを配信
         agency.publish_news("ニュース1");
         agency.publish_news("ニュース2");
         agency.publish_news("ニュース3");
-        
+
         // エラーが出なければOK
     }
 
@@ -197,7 +197,7 @@ mod tests {
     fn test_no_subscribers() {
         // 購読者がいない場合でもエラーにならない
         let mut agency = NewsAgency::new();
-        
+
         assert_eq!(agency.subscriber_count(), 0);
         agency.publish_news("誰も読まないニュース");
         // エラーが出なければOK
@@ -207,13 +207,13 @@ mod tests {
     fn test_different_observer_types() {
         // 異なるタイプのオブザーバーを混在
         let mut agency = NewsAgency::new();
-        
+
         agency.attach(Box::new(EmailSubscriber::new("alice@example.com")));
         agency.attach(Box::new(SmsSubscriber::new("090-1111-1111")));
         agency.attach(Box::new(EmailSubscriber::new("bob@example.com")));
-        
+
         assert_eq!(agency.subscriber_count(), 3);
-        
+
         agency.publish_news("重要なお知らせ");
     }
 }

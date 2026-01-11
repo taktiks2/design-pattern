@@ -29,8 +29,8 @@
 //! - **単一責任原則 (SRP)**: 各コマンドは1つの操作のみを担当
 //! - **開放閉鎖原則 (OCP)**: 新しいコマンドを追加しても既存コードは変更不要
 
-use std::rc::Rc;
 use std::cell::RefCell;
+use std::rc::Rc;
 
 /// コマンドのトレイト
 pub trait Command {
@@ -185,9 +185,7 @@ pub struct RemoteControl {
 
 impl RemoteControl {
     pub fn new() -> Self {
-        RemoteControl {
-            command: None,
-        }
+        RemoteControl { command: None }
     }
 
     pub fn set_command(&mut self, command: Box<dyn Command>) {
@@ -223,7 +221,7 @@ mod tests {
         // ライトをオンにするコマンド
         let light = Light::new();
         let command = TurnOnCommand::new(light);
-        
+
         command.execute();
         // 実行後、ライトがオンになっている
     }
@@ -233,7 +231,7 @@ mod tests {
         // ライトをオフにするコマンド
         let light = Light::new();
         let command = TurnOffCommand::new(light);
-        
+
         command.execute();
         // 実行後、ライトがオフになっている
     }
@@ -243,7 +241,7 @@ mod tests {
         // リモコンでコマンドを実行
         let mut remote = RemoteControl::new();
         let light = Light::new();
-        
+
         let on_command = Box::new(TurnOnCommand::new(light.clone()));
         remote.set_command(on_command);
         remote.press_button();
@@ -254,12 +252,12 @@ mod tests {
         // コマンドの取り消し
         let mut remote = RemoteControl::new();
         let light = Light::new();
-        
+
         let on_command = Box::new(TurnOnCommand::new(light.clone()));
         remote.set_command(on_command);
-        
+
         remote.press_button(); // オンにする
-        remote.press_undo();   // 取り消してオフにする
+        remote.press_undo(); // 取り消してオフにする
     }
 
     #[test]
@@ -267,14 +265,14 @@ mod tests {
         // 複数のコマンドを順次実行
         let mut remote = RemoteControl::new();
         let light = Light::new();
-        
+
         // オン → オフ → オン
         remote.set_command(Box::new(TurnOnCommand::new(light.clone())));
         remote.press_button();
-        
+
         remote.set_command(Box::new(TurnOffCommand::new(light.clone())));
         remote.press_button();
-        
+
         remote.set_command(Box::new(TurnOnCommand::new(light.clone())));
         remote.press_button();
     }
@@ -284,13 +282,13 @@ mod tests {
         // コマンド履歴の管理
         let mut remote = RemoteControl::new();
         let light = Light::new();
-        
+
         remote.set_command(Box::new(TurnOnCommand::new(light.clone())));
         remote.press_button();
-        
+
         remote.set_command(Box::new(TurnOffCommand::new(light.clone())));
         remote.press_button();
-        
+
         // 2つのコマンドが実行された
         remote.press_undo(); // 最後のコマンドを取り消し
         remote.press_undo(); // さらに1つ前のコマンドを取り消し
@@ -302,9 +300,9 @@ mod tests {
         let fan = Fan::new();
         let high_command = FanHighCommand::new(fan.clone());
         let off_command = FanOffCommand::new(fan.clone());
-        
+
         high_command.execute(); // 扇風機を強風に
-        off_command.execute();  // 扇風機をオフに
+        off_command.execute(); // 扇風機をオフに
     }
 
     #[test]
@@ -312,12 +310,12 @@ mod tests {
         // 異なる受信者（Light, Fan）に対するコマンド
         let light = Light::new();
         let fan = Fan::new();
-        
+
         let commands: Vec<Box<dyn Command>> = vec![
             Box::new(TurnOnCommand::new(light)),
             Box::new(FanHighCommand::new(fan)),
         ];
-        
+
         for command in commands {
             command.execute();
         }

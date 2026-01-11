@@ -210,62 +210,41 @@ mod tests {
     #[test]
     fn test_add_expression() {
         // 加算式の評価
-        let expr = Add::new(
-            Box::new(Number::new(3)),
-            Box::new(Number::new(5)),
-        );
+        let expr = Add::new(Box::new(Number::new(3)), Box::new(Number::new(5)));
         assert_eq!(expr.interpret(), 8);
     }
 
     #[test]
     fn test_subtract_expression() {
         // 減算式の評価
-        let expr = Subtract::new(
-            Box::new(Number::new(10)),
-            Box::new(Number::new(3)),
-        );
+        let expr = Subtract::new(Box::new(Number::new(10)), Box::new(Number::new(3)));
         assert_eq!(expr.interpret(), 7);
     }
 
     #[test]
     fn test_multiply_expression() {
         // 乗算式の評価
-        let expr = Multiply::new(
-            Box::new(Number::new(4)),
-            Box::new(Number::new(5)),
-        );
+        let expr = Multiply::new(Box::new(Number::new(4)), Box::new(Number::new(5)));
         assert_eq!(expr.interpret(), 20);
     }
 
     #[test]
     fn test_complex_expression() {
         // 複雑な式の評価: (3 + 5) * 2 = 16
-        let add = Add::new(
-            Box::new(Number::new(3)),
-            Box::new(Number::new(5)),
-        );
-        
-        let expr = Multiply::new(
-            Box::new(add),
-            Box::new(Number::new(2)),
-        );
-        
+        let add = Add::new(Box::new(Number::new(3)), Box::new(Number::new(5)));
+
+        let expr = Multiply::new(Box::new(add), Box::new(Number::new(2)));
+
         assert_eq!(expr.interpret(), 16);
     }
 
     #[test]
     fn test_nested_expression() {
         // ネストした式の評価: 10 - (3 + 2) = 5
-        let add = Add::new(
-            Box::new(Number::new(3)),
-            Box::new(Number::new(2)),
-        );
-        
-        let expr = Subtract::new(
-            Box::new(Number::new(10)),
-            Box::new(add),
-        );
-        
+        let add = Add::new(Box::new(Number::new(3)), Box::new(Number::new(2)));
+
+        let expr = Subtract::new(Box::new(Number::new(10)), Box::new(add));
+
         assert_eq!(expr.interpret(), 5);
     }
 
@@ -310,12 +289,9 @@ mod tests {
             Box::new(BooleanConstant::new(true)),
             Box::new(BooleanConstant::new(true)),
         );
-        
-        let expr = OrExpression::new(
-            Box::new(and),
-            Box::new(BooleanConstant::new(false)),
-        );
-        
+
+        let expr = OrExpression::new(Box::new(and), Box::new(BooleanConstant::new(false)));
+
         assert_eq!(expr.evaluate(), true);
     }
 
@@ -323,17 +299,11 @@ mod tests {
     fn test_calculator() {
         // 計算機の評価: 2 * (3 + 4) = 14
         let calculator = Calculator::new();
-        
-        let inner = Add::new(
-            Box::new(Number::new(3)),
-            Box::new(Number::new(4)),
-        );
-        
-        let result_expr = Multiply::new(
-            Box::new(Number::new(2)),
-            Box::new(inner),
-        );
-        
+
+        let inner = Add::new(Box::new(Number::new(3)), Box::new(Number::new(4)));
+
+        let result_expr = Multiply::new(Box::new(Number::new(2)), Box::new(inner));
+
         let result = calculator.calculate(Box::new(result_expr));
         assert_eq!(result, 14);
     }

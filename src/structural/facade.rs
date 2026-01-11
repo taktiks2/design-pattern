@@ -333,7 +333,7 @@ mod tests {
     fn test_home_theater_facade_watch_movie() {
         let theater = HomeTheaterFacade::new();
         let log = theater.watch_movie("The Matrix");
-        
+
         // 正しい順序で操作が実行されていることを確認
         assert!(log.contains("Lights dimming to 10"));
         assert!(log.contains("Projector on"));
@@ -349,7 +349,7 @@ mod tests {
         let theater = HomeTheaterFacade::new();
         theater.watch_movie("The Matrix");
         let log = theater.end_movie();
-        
+
         // 正しい順序で終了処理が実行されていることを確認
         assert!(log.contains("DVD Player stopping"));
         assert!(log.contains("DVD Player off"));
@@ -361,11 +361,11 @@ mod tests {
     #[test]
     fn test_facade_simplifies_complex_operations() {
         let theater = HomeTheaterFacade::new();
-        
+
         // Facadeを使えば1つのメソッド呼び出しで複雑な処理が完了
         let watch_log = theater.watch_movie("Interstellar");
         let end_log = theater.end_movie();
-        
+
         // 複数のサブシステムが操作されていることを確認
         assert!(watch_log.len() > 100); // 複数の操作ログがある
         assert!(end_log.len() > 50);
@@ -374,12 +374,12 @@ mod tests {
     #[test]
     fn test_multiple_movies() {
         let theater = HomeTheaterFacade::new();
-        
+
         let log1 = theater.watch_movie("Movie 1");
         assert!(log1.contains("Movie 1"));
-        
+
         theater.end_movie();
-        
+
         let log2 = theater.watch_movie("Movie 2");
         assert!(log2.contains("Movie 2"));
     }

@@ -201,7 +201,10 @@ mod tests {
         let coffee = SimpleCoffee::new();
         let coffee_with_whip = WhipDecorator::new(Box::new(coffee));
         assert_eq!(coffee_with_whip.cost(), 170); // 100 + 70
-        assert_eq!(coffee_with_whip.description(), "Simple Coffee, Whipped Cream");
+        assert_eq!(
+            coffee_with_whip.description(),
+            "Simple Coffee, Whipped Cream"
+        );
     }
 
     #[test]
@@ -220,7 +223,10 @@ mod tests {
         let coffee = SugarDecorator::new(Box::new(coffee));
         let coffee = WhipDecorator::new(Box::new(coffee));
         assert_eq!(coffee.cost(), 240); // 100 + 50 + 20 + 70
-        assert_eq!(coffee.description(), "Simple Coffee, Milk, Sugar, Whipped Cream");
+        assert_eq!(
+            coffee.description(),
+            "Simple Coffee, Milk, Sugar, Whipped Cream"
+        );
     }
 
     #[test]

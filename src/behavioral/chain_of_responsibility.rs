@@ -179,7 +179,7 @@ impl Logger for InfoLogger {
                 return next_result;
             }
         }
-        
+
         result
     }
 
@@ -213,7 +213,7 @@ impl Logger for WarningLogger {
                 return next_result;
             }
         }
-        
+
         result
     }
 
@@ -255,11 +255,11 @@ mod tests {
         let level1 = Level1Support::new();
         let level2 = Level2Support::new();
         let manager = ManagerSupport::new();
-        
+
         let mut chain = level1;
         chain.set_next(Box::new(level2));
         // managerは使用しない（level1で処理完了）
-        
+
         let result = chain.handle(Request::new("パスワードリセット".to_string(), 1));
         assert!(result.contains("レベル1"));
         assert!(result.contains("パスワードリセット"));
@@ -270,9 +270,9 @@ mod tests {
         // レベル2が中程度のリクエストを処理
         let mut level1 = Level1Support::new();
         let level2 = Level2Support::new();
-        
+
         level1.set_next(Box::new(level2));
-        
+
         let result = level1.handle(Request::new("アカウント復旧".to_string(), 2));
         assert!(result.contains("レベル2"));
         assert!(result.contains("アカウント復旧"));
@@ -284,10 +284,10 @@ mod tests {
         let mut level1 = Level1Support::new();
         let mut level2 = Level2Support::new();
         let manager = ManagerSupport::new();
-        
+
         level2.set_next(Box::new(manager));
         level1.set_next(Box::new(level2));
-        
+
         let result = level1.handle(Request::new("システム障害".to_string(), 3));
         assert!(result.contains("マネージャー"));
         assert!(result.contains("システム障害"));
@@ -297,7 +297,7 @@ mod tests {
     fn test_unhandled_request() {
         // 処理されないリクエスト
         let level1 = Level1Support::new();
-        
+
         let result = level1.handle(Request::new("不明な問題".to_string(), 5));
         assert!(result.contains("処理できません") || result.contains("対応不可"));
     }
@@ -308,18 +308,18 @@ mod tests {
         let mut info = InfoLogger::new();
         let mut warning = WarningLogger::new();
         let error = ErrorLogger::new();
-        
+
         warning.set_next(Box::new(error));
         info.set_next(Box::new(warning));
-        
+
         // INFOレベルのログ
         let result1 = info.log("通常のメッセージ".to_string(), LogLevel::Info);
         assert!(result1.contains("INFO"));
-        
+
         // WARNINGレベルのログ
         let result2 = info.log("警告メッセージ".to_string(), LogLevel::Warning);
         assert!(result2.contains("WARNING"));
-        
+
         // ERRORレベルのログ
         let result3 = info.log("エラーメッセージ".to_string(), LogLevel::Error);
         assert!(result3.contains("ERROR"));
@@ -330,9 +330,9 @@ mod tests {
         // チェーンの順序が重要
         let mut level1 = Level1Support::new();
         let level2 = Level2Support::new();
-        
+
         level1.set_next(Box::new(level2));
-        
+
         // レベル2の問題は、level1を経由してlevel2で処理される
         let result = level1.handle(Request::new("問題".to_string(), 2));
         assert!(result.contains("レベル2"));

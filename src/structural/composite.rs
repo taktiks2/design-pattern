@@ -110,7 +110,12 @@ impl FileSystemComponent for File {
     }
 
     fn display(&self, indent: usize) -> String {
-        format!("{}File: {} ({}bytes)", "  ".repeat(indent), self.name, self.size)
+        format!(
+            "{}File: {} ({}bytes)",
+            "  ".repeat(indent),
+            self.name,
+            self.size
+        )
     }
 }
 
@@ -143,8 +148,12 @@ impl FileSystemComponent for Directory {
     }
 
     fn display(&self, indent: usize) -> String {
-        let mut result = format!("{}Directory: {} (total: {}bytes)\n",
-                                "  ".repeat(indent), self.name, self.get_size());
+        let mut result = format!(
+            "{}Directory: {} (total: {}bytes)\n",
+            "  ".repeat(indent),
+            self.name,
+            self.get_size()
+        );
         for child in &self.children {
             result.push_str(&child.display(indent + 1));
             result.push('\n');

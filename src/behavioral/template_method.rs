@@ -39,7 +39,7 @@ pub trait Beverage {
     /// テンプレートメソッド: 飲料準備の全体フロー
     fn prepare_beverage(&self) -> String {
         let mut result = String::new();
-        
+
         result.push_str(&self.boil_water());
         result.push_str("\n");
         result.push_str(&self.brew());
@@ -47,7 +47,7 @@ pub trait Beverage {
         result.push_str(&self.pour_in_cup());
         result.push_str("\n");
         result.push_str(&self.add_condiments());
-        
+
         result
     }
 
@@ -99,13 +99,13 @@ pub trait Document {
     /// テンプレートメソッド: ドキュメント生成の全体フロー
     fn generate(&self) -> String {
         let mut result = String::new();
-        
+
         result.push_str(&self.create_header());
         result.push_str("\n");
         result.push_str(&self.create_body());
         result.push_str("\n");
         result.push_str(&self.create_footer());
-        
+
         result
     }
 
@@ -139,7 +139,10 @@ impl Document for HtmlDocument {
     }
 
     fn create_body(&self) -> String {
-        format!("<body>\n<h1>{}</h1>\n<p>HTML形式のドキュメント</p>\n</body>", self.title)
+        format!(
+            "<body>\n<h1>{}</h1>\n<p>HTML形式のドキュメント</p>\n</body>",
+            self.title
+        )
     }
 
     fn create_footer(&self) -> String {
@@ -189,7 +192,7 @@ mod tests {
         // お茶の準備プロセス
         let tea = Tea;
         let result = tea.prepare_beverage();
-        
+
         // お茶特有のステップが含まれる
         assert!(result.contains("ティーバッグ"));
         assert!(result.contains("レモン"));
@@ -200,7 +203,7 @@ mod tests {
         // コーヒーの準備プロセス
         let coffee = Coffee;
         let result = coffee.prepare_beverage();
-        
+
         // コーヒー特有のステップが含まれる
         assert!(result.contains("コーヒー豆"));
         assert!(result.contains("砂糖とミルク"));
@@ -211,17 +214,17 @@ mod tests {
         // 準備の順序が正しいことを確認
         let tea = Tea;
         let result = tea.prepare_beverage();
-        
+
         // 水を沸騰 → ティーバッグ → カップに注ぐ → レモンの順
         assert!(result.contains("水を沸騰"));
         assert!(result.contains("ティーバッグ"));
         assert!(result.contains("カップに注"));
         assert!(result.contains("レモン"));
-        
+
         // 順序確認（簡略化）
         let boil_idx = result.find("水を沸騰");
         let brew_idx = result.find("ティーバッグ");
-        
+
         assert!(boil_idx.is_some());
         assert!(brew_idx.is_some());
         assert!(boil_idx.unwrap() < brew_idx.unwrap());
@@ -232,7 +235,7 @@ mod tests {
         // HTMLドキュメント生成
         let html = HtmlDocument::new("テストページ".to_string());
         let result = html.generate();
-        
+
         assert!(result.contains("<html>"));
         assert!(result.contains("テストページ"));
         assert!(result.contains("</html>"));
@@ -243,7 +246,7 @@ mod tests {
         // Markdownドキュメント生成
         let markdown = MarkdownDocument::new("テストページ".to_string());
         let result = markdown.generate();
-        
+
         assert!(result.contains("# テストページ"));
         assert!(result.contains("Markdown"));
     }
@@ -253,12 +256,12 @@ mod tests {
         // ドキュメント生成の構造が正しい
         let html = HtmlDocument::new("タイトル".to_string());
         let result = html.generate();
-        
+
         // ヘッダー → ボディ → フッターの順
         let header_pos = result.find("<html>").unwrap();
         let body_pos = result.find("<body>").unwrap();
         let footer_pos = result.find("</html>").unwrap();
-        
+
         assert!(header_pos < body_pos);
         assert!(body_pos < footer_pos);
     }

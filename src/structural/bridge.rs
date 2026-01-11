@@ -88,7 +88,10 @@ impl DrawingApi for SvgDrawingApi {
     }
 
     fn draw_rectangle(&self, x: f64, y: f64, width: f64, height: f64) -> String {
-        format!("SVG: Rectangle at ({}, {}) with size {}x{}", x, y, width, height)
+        format!(
+            "SVG: Rectangle at ({}, {}) with size {}x{}",
+            x, y, width, height
+        )
     }
 }
 
@@ -103,11 +106,17 @@ impl CanvasDrawingApi {
 
 impl DrawingApi for CanvasDrawingApi {
     fn draw_circle(&self, x: f64, y: f64, radius: f64) -> String {
-        format!("Canvas: Drawing circle at ({}, {}) with radius {}", x, y, radius)
+        format!(
+            "Canvas: Drawing circle at ({}, {}) with radius {}",
+            x, y, radius
+        )
     }
 
     fn draw_rectangle(&self, x: f64, y: f64, width: f64, height: f64) -> String {
-        format!("Canvas: Drawing rectangle at ({}, {}) with size {}x{}", x, y, width, height)
+        format!(
+            "Canvas: Drawing rectangle at ({}, {}) with size {}x{}",
+            x, y, width, height
+        )
     }
 }
 
@@ -164,7 +173,8 @@ impl<T: DrawingApi> Rectangle<T> {
 
 impl<T: DrawingApi> Shape for Rectangle<T> {
     fn draw(&self) -> String {
-        self.drawing_api.draw_rectangle(self.x, self.y, self.width, self.height)
+        self.drawing_api
+            .draw_rectangle(self.x, self.y, self.width, self.height)
     }
 }
 
