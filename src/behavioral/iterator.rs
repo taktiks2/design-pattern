@@ -51,7 +51,7 @@ impl BookShelf {
     }
 
     /// イテレータを取得
-    pub fn iter(&self) -> BookShelfIterator {
+    pub fn iter(&self) -> BookShelfIterator<'_> {
         BookShelfIterator {
             books: &self.books,
             index: 0,
@@ -129,7 +129,7 @@ impl Playlist {
     }
 
     /// イテレータを取得
-    pub fn iter(&self) -> PlaylistIterator {
+    pub fn iter(&self) -> PlaylistIterator<'_> {
         PlaylistIterator {
             songs: &self.songs,
             index: 0,

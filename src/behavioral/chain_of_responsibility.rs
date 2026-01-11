@@ -15,7 +15,7 @@
 //! ### 3. 実世界での具体例
 //!
 //! #### ケース1: サポートシステム
-//! ```
+//! ```text
 //! 問題: レベル1→レベル2→マネージャーの順で問題をエスカレーション
 //!
 //! Chain of Responsibility を使用:
@@ -64,6 +64,12 @@ pub struct Level1Support {
     next: Option<Box<dyn SupportHandler>>,
 }
 
+impl Default for Level1Support {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Level1Support {
     pub fn new() -> Self {
         Level1Support { next: None }
@@ -91,6 +97,12 @@ pub struct Level2Support {
     next: Option<Box<dyn SupportHandler>>,
 }
 
+impl Default for Level2Support {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Level2Support {
     pub fn new() -> Self {
         Level2Support { next: None }
@@ -116,6 +128,12 @@ impl SupportHandler for Level2Support {
 /// マネージャーサポート
 pub struct ManagerSupport {
     next: Option<Box<dyn SupportHandler>>,
+}
+
+impl Default for ManagerSupport {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl ManagerSupport {
@@ -159,6 +177,12 @@ pub struct InfoLogger {
     next: Option<Box<dyn Logger>>,
 }
 
+impl Default for InfoLogger {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl InfoLogger {
     pub fn new() -> Self {
         InfoLogger { next: None }
@@ -193,6 +217,12 @@ pub struct WarningLogger {
     next: Option<Box<dyn Logger>>,
 }
 
+impl Default for WarningLogger {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl WarningLogger {
     pub fn new() -> Self {
         WarningLogger { next: None }
@@ -225,6 +255,12 @@ impl Logger for WarningLogger {
 /// ERRORロガー
 pub struct ErrorLogger;
 
+impl Default for ErrorLogger {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ErrorLogger {
     pub fn new() -> Self {
         ErrorLogger
@@ -254,11 +290,10 @@ mod tests {
         // レベル1が簡単なリクエストを処理
         let level1 = Level1Support::new();
         let level2 = Level2Support::new();
-        let manager = ManagerSupport::new();
 
         let mut chain = level1;
         chain.set_next(Box::new(level2));
-        // managerは使用しない（level1で処理完了）
+        // level1で処理完了するため、managerは不要
 
         let result = chain.handle(Request::new("パスワードリセット".to_string(), 1));
         assert!(result.contains("レベル1"));

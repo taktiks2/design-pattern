@@ -15,7 +15,7 @@
 //! ### 3. 実世界での具体例
 //!
 //! #### ケース1: テキストエディタのUndoシステム
-//! ```
+//! ```text
 //! 問題: 文字の挿入、削除、コピーなどの操作を取り消したい
 //!
 //! Command を使用:
@@ -42,6 +42,12 @@ pub trait Command {
 #[derive(Clone)]
 pub struct Light {
     is_on: Rc<RefCell<bool>>,
+}
+
+impl Default for Light {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Light {
@@ -112,6 +118,12 @@ impl Command for TurnOffCommand {
 #[derive(Clone)]
 pub struct Fan {
     speed: Rc<RefCell<u8>>, // 0: オフ, 1: 弱, 2: 中, 3: 強
+}
+
+impl Default for Fan {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Fan {

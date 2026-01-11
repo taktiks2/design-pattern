@@ -16,7 +16,7 @@
 //! ### 3. 実世界での具体例
 //!
 //! #### ケース1: 数式評価器
-//! ```
+//! ```text
 //! 問題: "3 + 5 * 2" のような文字列を評価したい
 //!
 //! Interpreter を使用:
@@ -28,7 +28,7 @@
 //! ```
 //!
 //! #### ケース2: SQLのWHERE句
-//! ```
+//! ```text
 //! "age > 18 AND country = 'Japan'" のような条件式を評価
 //!
 //! Interpreter を使用:
@@ -252,14 +252,14 @@ mod tests {
     fn test_boolean_expression_true() {
         // 真偽値式の評価: true
         let expr = BooleanConstant::new(true);
-        assert_eq!(expr.evaluate(), true);
+        assert!(expr.evaluate());
     }
 
     #[test]
     fn test_boolean_expression_false() {
         // 真偽値式の評価: false
         let expr = BooleanConstant::new(false);
-        assert_eq!(expr.evaluate(), false);
+        assert!(!expr.evaluate());
     }
 
     #[test]
@@ -269,7 +269,7 @@ mod tests {
             Box::new(BooleanConstant::new(true)),
             Box::new(BooleanConstant::new(false)),
         );
-        assert_eq!(expr.evaluate(), false);
+        assert!(!expr.evaluate());
     }
 
     #[test]
@@ -279,7 +279,7 @@ mod tests {
             Box::new(BooleanConstant::new(true)),
             Box::new(BooleanConstant::new(false)),
         );
-        assert_eq!(expr.evaluate(), true);
+        assert!(expr.evaluate());
     }
 
     #[test]
@@ -292,7 +292,7 @@ mod tests {
 
         let expr = OrExpression::new(Box::new(and), Box::new(BooleanConstant::new(false)));
 
-        assert_eq!(expr.evaluate(), true);
+        assert!(expr.evaluate());
     }
 
     #[test]

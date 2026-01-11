@@ -15,7 +15,7 @@
 //! ### 3. 実世界での具体例
 //!
 //! #### ケース1: ゲームの敵AIの戦略
-//! ```
+//! ```text
 //! 問題: 敵の行動パターンを難易度や状況に応じて変更したい
 //!
 //! Strategy を使用:
@@ -162,7 +162,7 @@ mod tests {
     #[test]
     fn test_different_enemies_different_strategies() {
         // 複数の敵が異なる戦略を使用
-        let enemies = vec![
+        let enemies = [
             Enemy::new("スライム", Box::new(BalancedAttack)),
             Enemy::new("オーガ", Box::new(AggressiveAttack)),
             Enemy::new("トータス", Box::new(DefensiveAttack)),

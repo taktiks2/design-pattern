@@ -17,7 +17,7 @@
 //! ### 3. 実世界での具体例
 //!
 //! #### ケース1: データ処理パイプライン
-//! ```
+//! ```text
 //! 問題: CSV、JSON、XMLなど、データ形式は違うが処理フローは同じ
 //!
 //! Template Method を使用:
@@ -41,11 +41,11 @@ pub trait Beverage {
         let mut result = String::new();
 
         result.push_str(&self.boil_water());
-        result.push_str("\n");
+        result.push('\n');
         result.push_str(&self.brew());
-        result.push_str("\n");
+        result.push('\n');
         result.push_str(&self.pour_in_cup());
-        result.push_str("\n");
+        result.push('\n');
         result.push_str(&self.add_condiments());
 
         result
@@ -101,9 +101,9 @@ pub trait Document {
         let mut result = String::new();
 
         result.push_str(&self.create_header());
-        result.push_str("\n");
+        result.push('\n');
         result.push_str(&self.create_body());
-        result.push_str("\n");
+        result.push('\n');
         result.push_str(&self.create_footer());
 
         result
