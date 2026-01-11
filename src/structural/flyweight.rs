@@ -2,6 +2,105 @@
 //!
 //! 多数の細かいオブジェクトを効率的に共有するパターン
 
+use std::collections::HashMap;
+use std::rc::Rc;
+
+/// 文字スタイル（共有される内部状態）
+pub struct CharacterStyle {
+    font: String,
+    size: u32,
+    color: String,
+}
+
+impl CharacterStyle {
+    pub fn new(font: &str, size: u32, color: &str) -> Self {
+        CharacterStyle {
+            font: font.to_string(),
+            size,
+            color: color.to_string(),
+        }
+    }
+
+    pub fn get_font(&self) -> &str {
+        &self.font
+    }
+
+    pub fn get_size(&self) -> u32 {
+        self.size
+    }
+
+    pub fn get_color(&self) -> &str {
+        &self.color
+    }
+}
+
+/// 文字スタイルファクトリー（Flyweightファクトリー）
+pub struct CharacterStyleFactory {
+    styles: HashMap<String, Rc<CharacterStyle>>,
+}
+
+impl CharacterStyleFactory {
+    pub fn new() -> Self {
+        CharacterStyleFactory {
+            styles: HashMap::new(),
+        }
+    }
+
+    pub fn get_style(&mut self, font: &str, size: u32, color: &str) -> Rc<CharacterStyle> {
+        let key = format!("{}:{}:{}", font, size, color);
+
+        if let Some(style) = self.styles.get(&key) {
+            Rc::clone(style)
+        } else {
+            let style = Rc::new(CharacterStyle::new(font, size, color));
+            self.styles.insert(key, Rc::clone(&style));
+            style
+        }
+    }
+
+    pub fn get_cache_size(&self) -> usize {
+        self.styles.len()
+    }
+}
+
+/// 文字（外部状態を持つ）
+pub struct Character {
+    char: char,
+    x: i32,
+    y: i32,
+    style: Rc<CharacterStyle>,
+}
+
+impl Character {
+    pub fn new(char: char, x: i32, y: i32, style: Rc<CharacterStyle>) -> Self {
+        Character { char, x, y, style }
+    }
+
+    pub fn get_char(&self) -> char {
+        self.char
+    }
+
+    pub fn get_x(&self) -> i32 {
+        self.x
+    }
+
+    pub fn get_y(&self) -> i32 {
+        self.y
+    }
+
+    pub fn display(&self) -> String {
+        format!(
+            "Character '{}' at ({}, {}) with font: {}, size: {}, color: {}",
+            self.char,
+            self.x,
+            self.y,
+            self.style.get_font(),
+            self.style.get_size(),
+            self.style.get_color()
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

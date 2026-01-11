@@ -3,6 +3,81 @@
 //! オブジェクトをツリー構造で表現し、個別のオブジェクトと複合オブジェクトを
 //! 統一的に扱えるようにするパターン
 
+/// ファイルシステムコンポーネントのトレイト
+pub trait FileSystemComponent {
+    fn get_size(&self) -> usize;
+    fn get_name(&self) -> &str;
+    fn display(&self, indent: usize) -> String;
+}
+
+/// ファイル（葉ノード）
+pub struct File {
+    name: String,
+    size: usize,
+}
+
+impl File {
+    pub fn new(name: &str, size: usize) -> Self {
+        File {
+            name: name.to_string(),
+            size,
+        }
+    }
+}
+
+impl FileSystemComponent for File {
+    fn get_size(&self) -> usize {
+        self.size
+    }
+
+    fn get_name(&self) -> &str {
+        &self.name
+    }
+
+    fn display(&self, indent: usize) -> String {
+        format!("{}File: {} ({}bytes)", "  ".repeat(indent), self.name, self.size)
+    }
+}
+
+/// ディレクトリ（複合ノード）
+pub struct Directory {
+    name: String,
+    children: Vec<Box<dyn FileSystemComponent>>,
+}
+
+impl Directory {
+    pub fn new(name: &str) -> Self {
+        Directory {
+            name: name.to_string(),
+            children: Vec::new(),
+        }
+    }
+
+    pub fn add(&mut self, component: Box<dyn FileSystemComponent>) {
+        self.children.push(component);
+    }
+}
+
+impl FileSystemComponent for Directory {
+    fn get_size(&self) -> usize {
+        self.children.iter().map(|c| c.get_size()).sum()
+    }
+
+    fn get_name(&self) -> &str {
+        &self.name
+    }
+
+    fn display(&self, indent: usize) -> String {
+        let mut result = format!("{}Directory: {} (total: {}bytes)\n",
+                                "  ".repeat(indent), self.name, self.get_size());
+        for child in &self.children {
+            result.push_str(&child.display(indent + 1));
+            result.push('\n');
+        }
+        result
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

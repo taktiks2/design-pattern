@@ -2,6 +2,207 @@
 //!
 //! 複雑なサブシステムへのシンプルなインターフェースを提供するパターン
 
+use std::cell::RefCell;
+
+/// アンプ（サブシステム1）
+pub struct Amplifier {
+    is_on: bool,
+    volume: u32,
+}
+
+impl Amplifier {
+    pub fn new() -> Self {
+        Amplifier {
+            is_on: false,
+            volume: 0,
+        }
+    }
+
+    pub fn on(&mut self) {
+        self.is_on = true;
+    }
+
+    pub fn off(&mut self) {
+        self.is_on = false;
+    }
+
+    pub fn is_on(&self) -> bool {
+        self.is_on
+    }
+
+    pub fn set_volume(&mut self, volume: u32) {
+        self.volume = volume;
+    }
+
+    pub fn get_volume(&self) -> u32 {
+        self.volume
+    }
+}
+
+/// DVDプレイヤー（サブシステム2）
+pub struct DvdPlayer {
+    is_on: bool,
+    current_movie: Option<String>,
+}
+
+impl DvdPlayer {
+    pub fn new() -> Self {
+        DvdPlayer {
+            is_on: false,
+            current_movie: None,
+        }
+    }
+
+    pub fn on(&mut self) {
+        self.is_on = true;
+    }
+
+    pub fn off(&mut self) {
+        self.is_on = false;
+    }
+
+    pub fn is_on(&self) -> bool {
+        self.is_on
+    }
+
+    pub fn play(&mut self, movie: &str) {
+        self.current_movie = Some(movie.to_string());
+    }
+
+    pub fn stop(&mut self) {
+        self.current_movie = None;
+    }
+
+    pub fn get_current_movie(&self) -> Option<&str> {
+        self.current_movie.as_deref()
+    }
+}
+
+/// プロジェクター（サブシステム3）
+pub struct Projector {
+    is_on: bool,
+    wide_screen: bool,
+}
+
+impl Projector {
+    pub fn new() -> Self {
+        Projector {
+            is_on: false,
+            wide_screen: false,
+        }
+    }
+
+    pub fn on(&mut self) {
+        self.is_on = true;
+    }
+
+    pub fn off(&mut self) {
+        self.is_on = false;
+    }
+
+    pub fn is_on(&self) -> bool {
+        self.is_on
+    }
+
+    pub fn wide_screen_mode(&mut self) {
+        self.wide_screen = true;
+    }
+
+    pub fn is_wide_screen(&self) -> bool {
+        self.wide_screen
+    }
+}
+
+/// 照明（サブシステム4）
+pub struct Lights {
+    brightness: u32,
+}
+
+impl Lights {
+    pub fn new() -> Self {
+        Lights { brightness: 100 }
+    }
+
+    pub fn dim(&mut self, brightness: u32) {
+        self.brightness = brightness;
+    }
+
+    pub fn get_brightness(&self) -> u32 {
+        self.brightness
+    }
+}
+
+/// ホームシアターファサード（複雑なサブシステムへのシンプルなインターフェース）
+pub struct HomeTheaterFacade {
+    amplifier: RefCell<Amplifier>,
+    dvd_player: RefCell<DvdPlayer>,
+    projector: RefCell<Projector>,
+    lights: RefCell<Lights>,
+}
+
+impl HomeTheaterFacade {
+    pub fn new() -> Self {
+        HomeTheaterFacade {
+            amplifier: RefCell::new(Amplifier::new()),
+            dvd_player: RefCell::new(DvdPlayer::new()),
+            projector: RefCell::new(Projector::new()),
+            lights: RefCell::new(Lights::new()),
+        }
+    }
+
+    pub fn watch_movie(&self, movie: &str) -> String {
+        let mut log = String::new();
+
+        log.push_str("Getting ready to watch a movie...\n");
+
+        self.lights.borrow_mut().dim(10);
+        log.push_str("Lights dimming to 10%\n");
+
+        self.projector.borrow_mut().on();
+        log.push_str("Projector on\n");
+
+        self.projector.borrow_mut().wide_screen_mode();
+        log.push_str("Projector in wide screen mode\n");
+
+        self.amplifier.borrow_mut().on();
+        log.push_str("Amplifier on\n");
+
+        self.amplifier.borrow_mut().set_volume(50);
+        log.push_str("Amplifier setting volume to 50\n");
+
+        self.dvd_player.borrow_mut().on();
+        log.push_str("DVD Player on\n");
+
+        self.dvd_player.borrow_mut().play(movie);
+        log.push_str(&format!("Playing '{}'\n", movie));
+
+        log
+    }
+
+    pub fn end_movie(&self) -> String {
+        let mut log = String::new();
+
+        log.push_str("Shutting down the home theater...\n");
+
+        self.dvd_player.borrow_mut().stop();
+        log.push_str("DVD Player stopping\n");
+
+        self.dvd_player.borrow_mut().off();
+        log.push_str("DVD Player off\n");
+
+        self.amplifier.borrow_mut().off();
+        log.push_str("Amplifier off\n");
+
+        self.projector.borrow_mut().off();
+        log.push_str("Projector off\n");
+
+        self.lights.borrow_mut().dim(100);
+        log.push_str("Lights on to 100%\n");
+
+        log
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -2,13 +2,142 @@
 //!
 //! 別のオブジェクトへのアクセスを制御するための代理オブジェクトを提供するパターン
 
+/// 画像のトレイト
+pub trait Image {
+    fn display(&mut self) -> String;
+}
+
+/// 実際の画像（重い処理を行う）
+pub struct RealImage {
+    filename: String,
+    loaded: bool,
+}
+
+impl RealImage {
+    pub fn new(filename: &str) -> Self {
+        RealImage {
+            filename: filename.to_string(),
+            loaded: false,
+        }
+    }
+
+    fn load(&mut self) -> String {
+        self.loaded = true;
+        format!("Loading image from disk: {}", self.filename)
+    }
+}
+
+impl Image for RealImage {
+    fn display(&mut self) -> String {
+        let mut result = String::new();
+        if !self.loaded {
+            result.push_str(&self.load());
+            result.push('\n');
+        }
+        result.push_str(&format!("Displaying image: {}", self.filename));
+        result
+    }
+}
+
+/// プロキシ画像（遅延読み込みを実装）
+pub struct ProxyImage {
+    filename: String,
+    real_image: Option<RealImage>,
+    load_count: usize,
+}
+
+impl ProxyImage {
+    pub fn new(filename: &str) -> Self {
+        ProxyImage {
+            filename: filename.to_string(),
+            real_image: None,
+            load_count: 0,
+        }
+    }
+
+    pub fn get_load_count(&self) -> usize {
+        self.load_count
+    }
+
+    pub fn get_filename(&self) -> &str {
+        &self.filename
+    }
+}
+
+impl Image for ProxyImage {
+    fn display(&mut self) -> String {
+        if self.real_image.is_none() {
+            self.real_image = Some(RealImage::new(&self.filename));
+            self.load_count += 1;
+        }
+
+        self.real_image.as_mut().unwrap().display()
+    }
+}
+
+/// アクセス制御プロキシ
+pub struct AccessControlProxy<T: Image> {
+    image: T,
+    has_permission: bool,
+}
+
+impl<T: Image> AccessControlProxy<T> {
+    pub fn new(image: T, has_permission: bool) -> Self {
+        AccessControlProxy {
+            image,
+            has_permission,
+        }
+    }
+}
+
+impl<T: Image> Image for AccessControlProxy<T> {
+    fn display(&mut self) -> String {
+        if self.has_permission {
+            let mut result = String::from("Access granted\n");
+            result.push_str(&self.image.display());
+            result
+        } else {
+            String::from("Access denied: You don't have permission to view this image")
+        }
+    }
+}
+
+/// ログ記録プロキシ
+pub struct LoggingProxy<T: Image> {
+    image: T,
+    access_count: usize,
+}
+
+impl<T: Image> LoggingProxy<T> {
+    pub fn new(image: T) -> Self {
+        LoggingProxy {
+            image,
+            access_count: 0,
+        }
+    }
+
+    pub fn get_access_count(&self) -> usize {
+        self.access_count
+    }
+}
+
+impl<T: Image> Image for LoggingProxy<T> {
+    fn display(&mut self) -> String {
+        self.access_count += 1;
+        let mut result = String::from("LOG: Before display\n");
+        result.push_str(&self.image.display());
+        result.push_str("\nLOG: After display");
+        result
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn test_real_image_loads_and_displays() {
-        let image = RealImage::new("photo.jpg");
+        let mut image = RealImage::new("photo.jpg");
         let result = image.display();
         
         assert!(result.contains("Loading"));

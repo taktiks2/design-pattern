@@ -2,6 +2,94 @@
 //!
 //! オブジェクトに動的に新しい機能を追加するパターン
 
+/// コーヒーのトレイト
+pub trait Coffee {
+    fn cost(&self) -> u32;
+    fn description(&self) -> String;
+}
+
+/// シンプルなコーヒー（基本実装）
+pub struct SimpleCoffee;
+
+impl SimpleCoffee {
+    pub fn new() -> Self {
+        SimpleCoffee
+    }
+}
+
+impl Coffee for SimpleCoffee {
+    fn cost(&self) -> u32 {
+        100
+    }
+
+    fn description(&self) -> String {
+        "Simple Coffee".to_string()
+    }
+}
+
+/// ミルクデコレーター
+pub struct MilkDecorator {
+    coffee: Box<dyn Coffee>,
+}
+
+impl MilkDecorator {
+    pub fn new(coffee: Box<dyn Coffee>) -> Self {
+        MilkDecorator { coffee }
+    }
+}
+
+impl Coffee for MilkDecorator {
+    fn cost(&self) -> u32 {
+        self.coffee.cost() + 50
+    }
+
+    fn description(&self) -> String {
+        format!("{}, Milk", self.coffee.description())
+    }
+}
+
+/// 砂糖デコレーター
+pub struct SugarDecorator {
+    coffee: Box<dyn Coffee>,
+}
+
+impl SugarDecorator {
+    pub fn new(coffee: Box<dyn Coffee>) -> Self {
+        SugarDecorator { coffee }
+    }
+}
+
+impl Coffee for SugarDecorator {
+    fn cost(&self) -> u32 {
+        self.coffee.cost() + 20
+    }
+
+    fn description(&self) -> String {
+        format!("{}, Sugar", self.coffee.description())
+    }
+}
+
+/// ホイップクリームデコレーター
+pub struct WhipDecorator {
+    coffee: Box<dyn Coffee>,
+}
+
+impl WhipDecorator {
+    pub fn new(coffee: Box<dyn Coffee>) -> Self {
+        WhipDecorator { coffee }
+    }
+}
+
+impl Coffee for WhipDecorator {
+    fn cost(&self) -> u32 {
+        self.coffee.cost() + 70
+    }
+
+    fn description(&self) -> String {
+        format!("{}, Whipped Cream", self.coffee.description())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
