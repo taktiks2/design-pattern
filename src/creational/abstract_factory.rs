@@ -266,7 +266,7 @@ pub trait Building {
 /// このトレイトは`Box<dyn CivilizationFactory>`として使用できるため、
 /// 実行時に動的にファクトリーを選択できます。
 ///
-/// ```rust
+/// ```text
 /// let factory: Box<dyn CivilizationFactory> = Box::new(JapaneseFactory::new());
 /// let warrior = factory.create_warrior();
 /// ```

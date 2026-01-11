@@ -23,7 +23,7 @@
 /// ### 4. 実世界での具体例
 ///
 /// #### ケース1: ログ出力システム
-/// ```
+/// ```text
 /// 問題: ログをファイル、コンソール、データベースなど、様々な場所に出力したい
 ///
 /// Factory Method を使用:
@@ -35,7 +35,7 @@
 /// ```
 ///
 /// #### ケース2: データパーサー
-/// ```
+/// ```text
 /// 問題: JSON, XML, YAML など、様々な形式のデータを解析したい
 ///
 /// Factory Method を使用:
@@ -46,7 +46,7 @@
 /// ```
 ///
 /// #### ケース3: UIコンポーネント
-/// ```
+/// ```text
 /// 問題: ボタンの見た目をテーマ（Light/Dark）で切り替えたい
 ///
 /// Factory Method を使用:
@@ -77,7 +77,7 @@
 /// - **1つの製品タイプ**を生成する
 /// - 製品の種類（戦士、魔法使い、弓使い）は異なるが、すべて同じインターフェース（Character）
 ///
-/// ```rust
+/// ```text
 /// // このファイルの例
 /// pub trait CharacterFactory {
 ///     fn create_character(&self) -> Box<dyn Character>;  // 1つの製品
@@ -92,7 +92,7 @@
 /// - **関連する複数の製品**を一貫して生成する
 /// - 製品ファミリー（日本、西洋）ごとに、複数の関連製品（戦士、建物）を生成
 ///
-/// ```rust
+/// ```text
 /// // Abstract Factoryの例
 /// pub trait CivilizationFactory {
 ///     fn create_warrior(&self) -> Box<dyn Warrior>;   // 製品1
@@ -131,7 +131,7 @@
 /// - `Character`トレイトのインターフェースは安定したまま
 ///
 /// ### 例：新しいキャラクターの追加
-/// ```rust
+/// ```text
 /// // 1. Characterトレイトは変更不要 ✓
 /// pub struct Archer { level: u32 }
 /// impl Character for Archer { ... }
@@ -223,29 +223,29 @@ impl Character for Archer {
 /// ## トレイトオブジェクトを扱う主な方法：
 ///
 /// 1. **`&dyn Trait`** - 参照で扱う（一時的に渡すだけの場合）
-///    ```rust
+///    ```text
 ///    fn use_character(character: &dyn Character) { }
 ///    ```
 ///
 /// 2. **`Box<dyn Trait>`** - 単一所有権（最も一般的）
-///    ```rust
+///    ```text
 ///    fn create() -> Box<dyn Character> { Box::new(Warrior { level: 1 }) }
 ///    ```
 ///
 /// 3. **`Rc<dyn Trait>`** - 複数所有（シングルスレッド）
-///    ```rust
+///    ```text
 ///    let character: Rc<dyn Character> = Rc::new(Warrior { level: 1 });
 ///    let shared = character.clone();  // 参照カウント増加
 ///    ```
 ///
 /// 4. **`Arc<dyn Trait>`** - 複数所有（マルチスレッド）
-///    ```rust
+///    ```text
 ///    let character: Arc<dyn Character> = Arc::new(Warrior { level: 1 });
 ///    thread::spawn(move || { character.name(); });  // スレッド安全
 ///    ```
 ///
 /// 5. **`Arc<Mutex<dyn Trait>>`** - スレッド間で可変共有
-///    ```rust
+///    ```text
 ///    let character: Arc<Mutex<dyn Character>> = Arc::new(Mutex::new(Warrior { level: 1 }));
 ///    ```
 pub trait CharacterFactory {

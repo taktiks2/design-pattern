@@ -33,7 +33,7 @@ use std::sync::OnceLock;
 /// ### 4. 実世界での具体例
 ///
 /// #### ケース1: アプリケーション設定（この実装）
-/// ```
+/// ```text
 /// 問題: アプリ全体で同じ設定値を使いたいが、設定ファイルの読み込みは
 ///       1回だけにしたい
 ///
@@ -50,7 +50,7 @@ use std::sync::OnceLock;
 /// ```
 ///
 /// #### ケース2: ロガー（Logger）
-/// ```
+/// ```text
 /// 問題: ログ出力は様々な場所から呼ばれるが、ログファイルへの
 ///       書き込みは1つのインスタンスで管理したい
 ///
@@ -65,7 +65,7 @@ use std::sync::OnceLock;
 /// ```
 ///
 /// #### ケース3: データベース接続プール
-/// ```
+/// ```text
 /// 問題: データベース接続は数に制限があり、プログラム全体で
 ///       共有する必要がある
 ///
@@ -80,7 +80,7 @@ use std::sync::OnceLock;
 /// ```
 ///
 /// #### ケース4: キャッシュマネージャー
-/// ```
+/// ```text
 /// 問題: アプリ全体でキャッシュを共有したいが、複数のキャッシュ
 ///       インスタンスがあると無駄
 ///
@@ -137,6 +137,7 @@ use std::sync::OnceLock;
 /// - **インターフェース分離原則 (ISP)**: 必要なメソッドのみを提供すべき
 /// - **依存性逆転原則 (DIP)**: Singleton は DIP に反する可能性がある（グローバル依存）
 ///   → トレイト化して依存性注入と組み合わせることで改善可能
+///
 /// アプリケーションの環境（開発/本番）
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Environment {
@@ -164,7 +165,7 @@ pub enum Environment {
 ///
 /// # 実用例
 ///
-/// ```
+/// ```text
 /// use design_patterns::singleton::AppConfig;
 ///
 /// let config = AppConfig::instance();
@@ -197,7 +198,7 @@ impl AppConfig {
     ///
     /// # Examples
     ///
-    /// ```
+    /// ```text
     /// use design_patterns::singleton::AppConfig;
     ///
     /// let config = AppConfig::instance();
@@ -308,7 +309,7 @@ mod tests {
     #[test]
     fn test_debug_mode() {
         let config = AppConfig::instance();
-        assert_eq!(config.is_debug_mode(), true);
+        assert!(config.is_debug_mode());
     }
 
     #[test]

@@ -397,7 +397,7 @@ impl HouseBuilder {
 /// - has_garden: false
 ///
 /// ## 使用例
-/// ```rust
+/// ```text
 /// // new() と default() は同じ結果
 /// let builder1 = HouseBuilder::new();
 /// let builder2 = HouseBuilder::default();
