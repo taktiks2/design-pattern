@@ -1,4 +1,4 @@
-use design_patterns::{behavioral, creational, structural};
+use design_pattern::{behavioral, creational, structural};
 
 fn main() {
     creational::run_all_demos();
